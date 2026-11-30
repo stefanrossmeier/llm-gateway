@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "release_applicability_approved": true,
+  "reviewed_by": "OpenAI Codex: primary advisory and exact released source/profile review at repository owner request",
+  "reviewed_at": "2026-11-30T19:59:07.076098+00:00",
+  "expires_at": "2026-12-08T20:00:25+00:00",
+  "base_assessment_sha256": "00b5a6160e2b70cde0edac2d27bf79e0affde0d9df7eb56b26344e378a53d3e6",
+  "source_assessment": "RELEASED_ADVISORY_REVIEW_2026-11-30.md",
+  "source_assessment_sha256": "d5776e0dc747b00ccf104c285cfaa2c6504578364ce3a7fc314330fd7fe381fc",
+  "findings": [
+    {
+      "id": "CVE-2026-137898",
+      "disposition": "not_affected_restricted_profile",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libpam-modules",
+          "version": "1.7.0-5"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libpam-modules-bin",
+          "version": "1.7.0-5"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libpam-runtime",
+          "version": "1.7.0-5"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libpam0g",
+          "version": "1.7.0-5"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-40558",
+      "disposition": "not_affected_restricted_profile",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "perl-base",
+          "version": "5.40.1-6+deb13u1"
+        }
+      ]
+    }
+  ]
+}

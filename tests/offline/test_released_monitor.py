@@ -156,6 +156,24 @@ def test_current_gate_checks_both_archives_against_release_source_and_rejects_ne
     review = current / "docs/evidence/container-candidate-assessment-2026-11-25.json"
     review.parent.mkdir(parents=True)
     review.write_text(json.dumps(approval))
+    supplement = current / "docs/evidence/released-supplement-2026-11-30.json"
+    rationale = supplement.with_suffix(".md")
+    rationale.write_text("Synthetic empty supplement; base review remains mandatory")
+    supplement.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "release_applicability_approved": True,
+                "reviewed_by": "synthetic offline fixture",
+                "reviewed_at": NOW.isoformat(),
+                "expires_at": approval["expires_at"],
+                "base_assessment_sha256": gate["digest"](approval),
+                "source_assessment": rationale.name,
+                "source_assessment_sha256": hashlib.sha256(rationale.read_bytes()).hexdigest(),
+                "findings": [],
+            }
+        )
+    )
     monkeypatch.setenv("RELEASE_ASSETS", str(assets))
     checked = []
     real = gate["check"]
@@ -165,6 +183,7 @@ def test_current_gate_checks_both_archives_against_release_source_and_rejects_ne
         assert kwargs["assessment"] == Path(
             "docs/evidence/container-candidate-assessment-2026-11-25.json"
         )
+        assert kwargs["supplement"] == supplement.relative_to(current)
         checked.append(path.name)
         real(path, **kwargs, now=NOW)  # Synthetic time belongs only to this offline fixture.
 

@@ -153,6 +153,7 @@ jobs:
                   gate(
                       reports / report,
                       assessment=Path('docs/evidence/container-candidate-assessment-2026-11-25.json'),
+                      supplement=Path('docs/evidence/released-supplement-2026-11-30.json'),
                       profile=assets / files['profile'], root=source,
                   )
               except (subprocess.SubprocessError, SystemExit) as error:

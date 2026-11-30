@@ -23,6 +23,17 @@ the strict promotion/monitoring gate and rejects any unreviewed finding. Schedul
 archives, not a newly rebuilt substitute. It cannot deploy, spend on inference,
 renew its own assessment or grant publication approval.
 
+For new findings against an unchanged immutable release, an owner-requested
+review may add a dated supplemental assessment and source rationale under
+`docs/evidence/`. Pass it to `check_image_advisories.py --supplement` alongside
+the original assessment and profile. The supplement binds the canonical JSON
+SHA-256 of the original assessment and its own rationale document's byte hash.
+The original source/build/profile checks remain mandatory, component tuples
+remain exact, and supplemental expiry cannot exceed the original expiry.
+Point the released monitoring job at the reviewed supplement; retain existing
+release assets and the original assessment unchanged. Monitoring never creates
+or renews this evidence automatically.
+
 State schema migrations are append-only. Preserve released historical DDL,
 prove supported migrations retain money/history/quota, and require a fenced
 restore when external billing gaps may exist. See [operations](OPERATIONS.md).

@@ -168,7 +168,50 @@ def validate_scan(data, now):
     runtime_identity(target)
 
 
-def reviewed(data, assessment, profile, *, root, now):
+def supplemental_dispositions(path, assessment, now):
+    """Bind new rationale to the original review without extending its lifetime."""
+    supplement = read_json(path)
+    start, end = instant(supplement["reviewed_at"]), instant(supplement["expires_at"])
+    if (
+        supplement["schema_version"] != 1
+        or supplement["release_applicability_approved"] is not True
+        or not supplement["reviewed_by"]
+        or supplement["base_assessment_sha256"] != digest(assessment)
+        or not instant(assessment["reviewed_at"]) <= start <= now < end
+        or end > instant(assessment["expires_at"])
+    ):
+        reject("supplement is unapproved, mismatched or expired")
+    document = supplement["source_assessment"]
+    if not isinstance(document, str) or Path(document).name != document:
+        reject("invalid supplement source path")
+    source = path.parent / document
+    if source.is_symlink() or not source.resolve().is_relative_to(path.parent.resolve()):
+        reject("invalid supplement source path")
+    raw = source.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != supplement["source_assessment_sha256"]:
+        reject("supplement source changed")
+    allowed = set()
+    for finding in supplement["findings"]:
+        if (
+            finding["disposition"] != "not_affected_restricted_profile"
+            or finding["id"] not in raw.decode()
+        ):
+            reject("supplement finding has no scoped rationale")
+        for component in finding["components"]:
+            key = (
+                component["namespace"],
+                component["type"],
+                component["name"],
+                component["version"],
+                finding["id"],
+            )
+            if key in allowed:
+                reject("duplicate supplemental disposition")
+            allowed.add(key)
+    return allowed
+
+
+def reviewed(data, assessment, profile, *, root, now, supplement=None):
     if (
         assessment.get("schema_version") != 1
         or assessment.get("release_applicability_approved") is not True
@@ -244,6 +287,12 @@ def reviewed(data, assessment, profile, *, root, now):
             if key in allowed:
                 reject("duplicate disposition")
             allowed.add(key)
+    if supplement is not None:
+        extra = supplemental_dispositions(supplement, assessment, now)
+        if allowed & extra:
+            reject("duplicate supplemental disposition")
+        allowed.update(extra)
+    unresolved = set()
     for match in data["matches"]:
         item, vulnerability = match["artifact"], match["vulnerability"]
         key = (
@@ -254,10 +303,13 @@ def reviewed(data, assessment, profile, *, root, now):
             vulnerability["id"],
         )
         if key not in allowed:
-            reject("unreviewed component/advisory")
+            unresolved.add(key)
+    if unresolved:
+        # Component identities only: never emit file contents or request/configuration data.
+        reject("unreviewed component/advisory: " + json.dumps(sorted(unresolved)))
 
 
-def check(path, *, assessment=None, profile=None, root=ROOT, now=None):
+def check(path, *, assessment=None, profile=None, root=ROOT, now=None, supplement=None):
     try:
         data = read_json(path)
         if not data.get("descriptor", {}).get("version") or not data.get("distro"):
@@ -267,6 +319,8 @@ def check(path, *, assessment=None, profile=None, root=ROOT, now=None):
             raise SystemExit("Image advisory matches missing")
         if (assessment is None) != (profile is None):
             reject("both assessment and runtime evidence are required")
+        if supplement is not None and assessment is None:
+            reject("supplement requires base assessment and runtime evidence")
         now = now or datetime.now(UTC)
         validate_scan(data, now)
         if assessment is not None:
@@ -276,6 +330,7 @@ def check(path, *, assessment=None, profile=None, root=ROOT, now=None):
                 read_json(profile),
                 root=root,
                 now=now,
+                supplement=supplement,
             )
             print(
                 json.dumps(
@@ -310,5 +365,11 @@ if __name__ == "__main__":
     parser.add_argument("report", type=Path)
     parser.add_argument("--assessment", type=Path)
     parser.add_argument("--profile", type=Path)
+    parser.add_argument("--supplement", type=Path)
     arguments = parser.parse_args()
-    check(arguments.report, assessment=arguments.assessment, profile=arguments.profile)
+    check(
+        arguments.report,
+        assessment=arguments.assessment,
+        profile=arguments.profile,
+        supplement=arguments.supplement,
+    )
