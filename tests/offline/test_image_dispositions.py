@@ -108,14 +108,145 @@ def evidence(tmp_path):
     return module, root, scan, assessment, profile
 
 
-def execute(evidence, tmp_path):
+def execute(evidence, tmp_path, supplement=None):
     module, root, scan, assessment, profile = evidence
     paths = []
     for name, value in [("scan", scan), ("assessment", assessment), ("profile", profile)]:
         path = tmp_path / (name + ".json")
         path.write_text(json.dumps(value))
         paths.append(path)
-    module["check"](paths[0], assessment=paths[1], profile=paths[2], root=root, now=NOW)
+    module["check"](
+        paths[0],
+        assessment=paths[1],
+        profile=paths[2],
+        root=root,
+        now=NOW,
+        supplement=supplement,
+    )
+
+
+@pytest.fixture
+def supplemental_evidence(evidence, tmp_path):
+    module, _, scan, approval, _ = evidence
+    new = copy.deepcopy(scan["matches"][0])
+    new["vulnerability"]["id"] = "SYNTHETIC-2"
+    scan["matches"].append(new)
+    document = tmp_path / "new-review.md"
+    document.write_text("SYNTHETIC-2: synthetic operation unreachable in the exact runtime")
+    supplement = {
+        "schema_version": 1,
+        "release_applicability_approved": True,
+        "reviewed_by": "synthetic offline fixture",
+        "reviewed_at": NOW.isoformat(),
+        "expires_at": approval["expires_at"],
+        "base_assessment_sha256": module["digest"](approval),
+        "source_assessment": document.name,
+        "source_assessment_sha256": hashlib.sha256(document.read_bytes()).hexdigest(),
+        "findings": [
+            {
+                "id": "SYNTHETIC-2",
+                "disposition": "not_affected_restricted_profile",
+                "components": copy.deepcopy(approval["findings"][0]["components"]),
+            }
+        ],
+    }
+    return evidence, tmp_path / "supplement.json", supplement, document
+
+
+def test_supplement_covers_only_reviewed_new_tuple(supplemental_evidence, tmp_path, capsys):
+    evidence, path, supplement, _ = supplemental_evidence
+    path.write_text(json.dumps(supplement))
+    execute(evidence, tmp_path, path)
+    assert json.loads(capsys.readouterr().out)["restricted_profile_dispositions_verified"] == 2
+    # Omitting the supplement still rejects the new match and identifies it in the log.
+    with pytest.raises(SystemExit, match="SYNTHETIC-2"):
+        execute(evidence, tmp_path)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "unapproved",
+        "schema",
+        "no_reviewer",
+        "base",
+        "future",
+        "expired",
+        "renewal",
+        "source_changed",
+        "source_missing",
+        "source_escape",
+        "source_symlink",
+        "rationale",
+        "disposition",
+        "duplicate",
+        "base_duplicate",
+        "new_tuple",
+        "base_expired",
+        "runtime_changed",
+        "build_changed",
+        "missing_supplement",
+    ],
+)
+def test_supplement_cannot_weaken_original_gate(supplemental_evidence, tmp_path, bad):
+    evidence, path, supplement, document = supplemental_evidence
+    module, root, scan, approval, profile = evidence
+    if bad == "unapproved":
+        supplement["release_applicability_approved"] = False
+    elif bad == "schema":
+        supplement["schema_version"] = 2
+    elif bad == "no_reviewer":
+        supplement["reviewed_by"] = ""
+    elif bad == "base":
+        supplement["base_assessment_sha256"] = "0" * 64
+    elif bad == "future":
+        supplement["reviewed_at"] = (NOW + timedelta(seconds=1)).isoformat()
+    elif bad == "expired":
+        supplement["expires_at"] = NOW.isoformat()
+    elif bad == "renewal":
+        supplement["expires_at"] = (NOW + timedelta(days=2)).isoformat()
+    elif bad == "source_changed":
+        document.write_text("changed")
+    elif bad == "source_missing":
+        document.unlink()
+    elif bad == "source_escape":
+        supplement["source_assessment"] = "../new-review.md"
+    elif bad == "source_symlink":
+        target = tmp_path / "elsewhere.md"
+        document.rename(target)
+        document.symlink_to(target)
+    elif bad == "rationale":
+        document.write_text("No advisory rationale")
+        supplement["source_assessment_sha256"] = hashlib.sha256(document.read_bytes()).hexdigest()
+    elif bad == "disposition":
+        supplement["findings"][0]["disposition"] = "ignore_low_severity"
+    elif bad == "duplicate":
+        supplement["findings"].append(copy.deepcopy(supplement["findings"][0]))
+    elif bad == "base_duplicate":
+        supplement["findings"][0]["id"] = "SYNTHETIC-1"
+        document.write_text("SYNTHETIC-1 duplicate base disposition")
+        supplement["source_assessment_sha256"] = hashlib.sha256(document.read_bytes()).hexdigest()
+    elif bad == "new_tuple":
+        scan["matches"][1]["artifact"]["version"] = "2"
+    elif bad == "base_expired":
+        approval["expires_at"] = NOW.isoformat()
+        supplement["base_assessment_sha256"] = module["digest"](approval)
+    elif bad == "runtime_changed":
+        profile["effective_uid"] = 0
+    elif bad == "build_changed":
+        (root / "Dockerfile").write_text("changed")
+    if bad != "missing_supplement":
+        path.write_text(json.dumps(supplement))
+    with pytest.raises(SystemExit, match="evidence rejected"):
+        execute(evidence, tmp_path, path)
+
+
+def test_supplement_requires_original_assessment(evidence, tmp_path):
+    module, _, scan, _, _ = evidence
+    path = tmp_path / "scan.json"
+    path.write_text(json.dumps(scan))
+    with pytest.raises(SystemExit, match="supplement requires base"):
+        module["check"](path, supplement=path, now=NOW)
 
 
 def test_exact_review_passes_without_claiming_general_clean_scan(evidence, tmp_path, capsys):
