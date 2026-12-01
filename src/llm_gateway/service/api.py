@@ -229,6 +229,8 @@ def create_app(
             status = 503
         elif "deadline" in code:
             status = 504
+        elif code.startswith("schema_validation_"):
+            status = 502
         metadata = {"X-Gateway-Trace-Id": request.state.trace_id}
         receipts = []
         authority = getattr(request.state, "authority", None)

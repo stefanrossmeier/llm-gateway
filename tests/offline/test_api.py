@@ -7,6 +7,7 @@ from test_engine import configured
 from test_ledger import request as canonical_request
 
 from llm_gateway.config import load_project_config
+from llm_gateway.isolation.process import WorkerFailure
 from llm_gateway.service.api import create_app
 from llm_gateway.service.engine import Authority
 
@@ -72,6 +73,32 @@ def test_caller_cannot_supply_internal_verified_ipc_authority(service):
     data = canonical_request().model_dump(mode="json") | {"owner_ipc": True}
     assert client.post("/v1/inferences", json=data, headers=auth()).status_code == 422
     assert engine.ledger.report("project-a")["attempts"] == 0
+
+
+@pytest.mark.parametrize(
+    ("failure_code", "status"),
+    [("worker_process_lost", 502), ("worker_deadline_exceeded", 504)],
+)
+def test_validation_worker_failure_maps_to_appropriate_http_status(
+    service, monkeypatch, failure_code, status
+):
+    client, engine, _, _ = service
+    calls = []
+
+    def fail(*args, **kwargs):
+        calls.append(1)
+        raise WorkerFailure(failure_code)
+
+    monkeypatch.setattr(engine.validation, "_run", fail)
+    response = client.post(
+        "/v1/inferences",
+        json=canonical_request().model_dump(mode="json"),
+        headers=auth(),
+    )
+    assert response.status_code == status
+    assert response.json()["error"]["code"] == "schema_validation_" + failure_code
+    if failure_code == "worker_process_lost":
+        assert len(calls) == 1
 
 
 @pytest.mark.parametrize(
