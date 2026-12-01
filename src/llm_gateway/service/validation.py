@@ -1,5 +1,6 @@
-"""Key-free, deadline-bounded schema preparation and output validation."""
+"""Key-free, bounded schema preparation and output validation."""
 
+import time
 from pathlib import Path
 
 from llm_gateway.contracts import FunctionCall
@@ -8,6 +9,9 @@ from llm_gateway.providers.preparation import PreparationError, PreparedCall
 from llm_gateway.providers.process import worker_environment
 
 from .output import Output, ordered_items
+
+WORKER_TIMEOUT_SECONDS = 20.0
+RETRYABLE_WORKER_FAILURES = {"worker_deadline_exceeded"}
 
 
 def _decode(response):
@@ -67,13 +71,32 @@ class ValidationProcess:
             environment=lambda private: worker_environment(
                 None, environment={}, private_home=private
             ),
-            timeout=min(2.0, remaining),
+            # Wall time absorbs host contention; the worker's 3 CPU-second limit
+            # still bounds catastrophic schema work.
+            timeout=min(WORKER_TIMEOUT_SECONDS, remaining),
             cancel=cancel,
         )
 
+    def _run_with_retry(self, message, *, remaining, cancel):
+        deadline = time.monotonic() + remaining
+        for attempt in range(2):
+            try:
+                return self._run(
+                    message,
+                    remaining=max(0.0, deadline - time.monotonic()),
+                    cancel=cancel,
+                )
+            except WorkerFailure as error:
+                if (
+                    attempt == 1
+                    or error.code not in RETRYABLE_WORKER_FAILURES
+                    or deadline - time.monotonic() < WORKER_TIMEOUT_SECONDS
+                ):
+                    raise
+
     def prepare(self, alias, provider, data, *, operation_policy, caller_limits, remaining, cancel):
         try:
-            response = self._run(
+            response = self._run_with_retry(
                 {
                     "action": "prepare",
                     "alias": alias.model_dump(mode="json"),
@@ -91,7 +114,7 @@ class ValidationProcess:
                 raise PreparationError(response["error"])
             return PreparedCall(**response["prepared"])
         except WorkerFailure as error:
-            raise PreparationError("schema_validation_deadline_or_resource_limit") from error
+            raise PreparationError(f"schema_validation_{error.code}") from error
         except OSError:
             raise PreparationError("schema_validation_unavailable") from None
 
@@ -108,7 +131,7 @@ class ValidationProcess:
         request_identity=None,
     ):
         try:
-            response = self._run(
+            response = self._run_with_retry(
                 {
                     "action": "normalize",
                     "alias": alias.model_dump(mode="json"),
