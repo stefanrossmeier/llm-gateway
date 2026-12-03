@@ -49,6 +49,47 @@
           "version": "5.40.1-6+deb13u1"
         }
       ]
+    },
+    {
+      "id": "CVE-2026-120666",
+      "source_assessment": "OPENSSL_CVE-2026-120666_2026-12-03.md",
+      "source_assessment_sha256": "382d1c9a595fcf52a505a830f770355e5d913cf1fae7492d77a051c5aa0fa511",
+      "disposition": "not_affected_restricted_profile",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libssl3t64",
+          "version": "3.5.7-1~deb13u3"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "openssl",
+          "version": "3.5.7-1~deb13u3"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "openssl-provider-legacy",
+          "version": "3.5.7-1~deb13u3"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-107784",
+      "primary_advisory": "https://nvd.nist.gov/vuln/detail/CVE-2026-107784",
+      "source_assessment": "TARFILE_CVE-2026-107784_2026-12-03.md",
+      "source_assessment_sha256": "0e7150d963ce3a094b911799f970ac16b9db7d28e0d8d8a4c198e02db60ac073",
+      "disposition": "not_affected_restricted_profile",
+      "components": [
+        {
+          "namespace": "nvd:cpe",
+          "type": "binary",
+          "name": "python",
+          "version": "3.12.16"
+        }
+      ]
     }
   ]
 }

@@ -190,11 +190,28 @@ def supplemental_dispositions(path, assessment, now):
     raw = source.read_bytes()
     if hashlib.sha256(raw).hexdigest() != supplement["source_assessment_sha256"]:
         reject("supplement source changed")
+
+    def finding_source(finding):
+        document = finding.get("source_assessment")
+        expected_hash = finding.get("source_assessment_sha256")
+        if document is None and expected_hash is None:
+            return raw
+        if not isinstance(document, str) or Path(document).name != document:
+            reject("invalid finding source path")
+        source = path.parent / document
+        if source.is_symlink() or not source.resolve().is_relative_to(path.parent.resolve()):
+            reject("invalid finding source path")
+        finding_raw = source.read_bytes()
+        if hashlib.sha256(finding_raw).hexdigest() != expected_hash:
+            reject("finding source changed")
+        return finding_raw
+
     allowed = set()
     for finding in supplement["findings"]:
+        finding_raw = finding_source(finding)
         if (
             finding["disposition"] != "not_affected_restricted_profile"
-            or finding["id"] not in raw.decode()
+            or finding["id"] not in finding_raw.decode()
         ):
             reject("supplement finding has no scoped rationale")
         for component in finding["components"]:
