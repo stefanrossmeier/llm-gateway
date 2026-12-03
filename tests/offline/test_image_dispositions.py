@@ -163,6 +163,23 @@ def test_supplement_covers_only_reviewed_new_tuple(supplemental_evidence, tmp_pa
         execute(evidence, tmp_path)
 
 
+def test_supplement_finding_binds_its_own_source_assessment(
+    supplemental_evidence, tmp_path, capsys
+):
+    evidence, path, supplement, _ = supplemental_evidence
+    finding_source = tmp_path / "finding-review.md"
+    finding_source.write_text("SYNTHETIC-2: finding-specific scoped rationale")
+    supplement["findings"][0]["source_assessment"] = finding_source.name
+    supplement["findings"][0]["source_assessment_sha256"] = hashlib.sha256(
+        finding_source.read_bytes()
+    ).hexdigest()
+    path.write_text(json.dumps(supplement))
+
+    execute(evidence, tmp_path, path)
+
+    assert json.loads(capsys.readouterr().out)["restricted_profile_dispositions_verified"] == 2
+
+
 @pytest.mark.parametrize(
     "bad",
     [
@@ -174,6 +191,7 @@ def test_supplement_covers_only_reviewed_new_tuple(supplemental_evidence, tmp_pa
         "expired",
         "renewal",
         "source_changed",
+        "finding_source_changed",
         "source_missing",
         "source_escape",
         "source_symlink",
@@ -207,6 +225,14 @@ def test_supplement_cannot_weaken_original_gate(supplemental_evidence, tmp_path,
         supplement["expires_at"] = (NOW + timedelta(days=2)).isoformat()
     elif bad == "source_changed":
         document.write_text("changed")
+    elif bad == "finding_source_changed":
+        finding_source = tmp_path / "finding-review.md"
+        finding_source.write_text("SYNTHETIC-2: original finding rationale")
+        supplement["findings"][0]["source_assessment"] = finding_source.name
+        supplement["findings"][0]["source_assessment_sha256"] = hashlib.sha256(
+            finding_source.read_bytes()
+        ).hexdigest()
+        finding_source.write_text("changed")
     elif bad == "source_missing":
         document.unlink()
     elif bad == "source_escape":
