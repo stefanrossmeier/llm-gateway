@@ -80,7 +80,12 @@ def evidence(tmp_path):
         },
         "matches": [
             {
-                "vulnerability": {"id": "SYNTHETIC-1", "namespace": component["namespace"]},
+                "vulnerability": {
+                    "id": "SYNTHETIC-1",
+                    "namespace": component["namespace"],
+                    "severity": "High",
+                    "fix": {"state": "fixed", "versions": ["2"]},
+                },
                 "artifact": {k: component[k] for k in ("type", "name", "version")},
             }
         ],
@@ -458,3 +463,32 @@ def test_gate_reads_only_bounded_regular_evidence_files(tmp_path, kind):
     with pytest.raises(SystemExit) as error:
         module["check"](path)
     assert "private-canary" not in str(error.value)
+
+
+def test_fixable_policy_keeps_unfixed_and_lower_findings_visible(evidence, tmp_path, capsys):
+    module, root, scan, assessment, profile = evidence
+    extra = copy.deepcopy(scan["matches"][0])
+    extra["vulnerability"].update(id="UNFIXED", fix={"state": "not-fixed", "versions": []})
+    scan["matches"].append(extra)
+    lower = copy.deepcopy(extra)
+    lower["vulnerability"].update(
+        id="LOWER", severity="Low", fix={"state": "fixed", "versions": ["2"]}
+    )
+    scan["matches"].append(lower)
+    paths = []
+    for name, value in [("scan", scan), ("assessment", assessment), ("profile", profile)]:
+        path = tmp_path / (name + ".json")
+        path.write_text(json.dumps(value))
+        paths.append(path)
+    result = module["check"](
+        paths[0], assessment=paths[1], profile=paths[2], root=root, now=NOW, policy="fixable"
+    )
+    assert result["raw_matching_advisories"] == 3
+    assert result["restricted_profile_dispositions_verified"] == 1
+    assert result["unfixed_high_critical"] == 1
+    extra["vulnerability"]["fix"] = {"state": "fixed", "versions": ["2"]}
+    paths[0].write_text(json.dumps(scan))
+    with pytest.raises(SystemExit, match="unreviewed component/advisory"):
+        module["check"](
+            paths[0], assessment=paths[1], profile=paths[2], root=root, now=NOW, policy="fixable"
+        )

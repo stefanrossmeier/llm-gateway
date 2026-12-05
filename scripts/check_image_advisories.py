@@ -228,7 +228,29 @@ def supplemental_dispositions(path, assessment, now):
     return allowed
 
 
-def reviewed(data, assessment, profile, *, root, now, supplement=None):
+def policy_matches(data, policy):
+    if policy == "all":
+        return data["matches"]
+    if policy != "fixable":
+        reject("unknown finding policy")
+    blocking = []
+    for match in data["matches"]:
+        vulnerability = match["vulnerability"]
+        severity = vulnerability["severity"]
+        if severity not in {"Negligible", "Low", "Medium", "High", "Critical", "Unknown"}:
+            reject("unknown severity")
+        if severity in {"High", "Critical", "Unknown"}:
+            fix = vulnerability["fix"]
+            if fix["state"] not in {"fixed", "not-fixed", "wont-fix", "unknown"}:
+                reject("unknown fix state")
+            if fix["state"] == "fixed" and not fix["versions"]:
+                reject("fixed finding has no fixed version")
+            if fix["state"] in {"fixed", "unknown"} or fix["versions"]:
+                blocking.append(match)
+    return blocking
+
+
+def reviewed(data, assessment, profile, *, root, now, supplement=None, policy="all"):
     if (
         assessment.get("schema_version") != 1
         or assessment.get("release_applicability_approved") is not True
@@ -310,7 +332,7 @@ def reviewed(data, assessment, profile, *, root, now, supplement=None):
             reject("duplicate supplemental disposition")
         allowed.update(extra)
     unresolved = set()
-    for match in data["matches"]:
+    for match in policy_matches(data, policy):
         item, vulnerability = match["artifact"], match["vulnerability"]
         key = (
             vulnerability["namespace"],
@@ -324,9 +346,22 @@ def reviewed(data, assessment, profile, *, root, now, supplement=None):
     if unresolved:
         # Component identities only: never emit file contents or request/configuration data.
         reject("unreviewed component/advisory: " + json.dumps(sorted(unresolved)))
+    return sum(
+        (
+            match["vulnerability"]["namespace"],
+            match["artifact"]["type"],
+            match["artifact"]["name"],
+            match["artifact"]["version"],
+            match["vulnerability"]["id"],
+        )
+        in allowed
+        for match in data["matches"]
+    )
 
 
-def check(path, *, assessment=None, profile=None, root=ROOT, now=None, supplement=None):
+def check(
+    path, *, assessment=None, profile=None, root=ROOT, now=None, supplement=None, policy="all"
+):
     try:
         data = read_json(path)
         if not data.get("descriptor", {}).get("version") or not data.get("distro"):
@@ -341,14 +376,31 @@ def check(path, *, assessment=None, profile=None, root=ROOT, now=None, supplemen
         now = now or datetime.now(UTC)
         validate_scan(data, now)
         if assessment is not None:
-            reviewed(
+            dispositioned = reviewed(
                 data,
                 read_json(assessment),
                 read_json(profile),
                 root=root,
                 now=now,
                 supplement=supplement,
+                policy=policy,
             )
+            if policy == "fixable":
+                result = {
+                    "policy": policy,
+                    "raw_matching_advisories": len(matches),
+                    "restricted_profile_dispositions_verified": dispositioned,
+                    "fixable_high_critical_dispositioned": len(policy_matches(data, policy)),
+                    "unfixed_high_critical": sum(
+                        m["vulnerability"]["severity"] in {"High", "Critical"}
+                        and m["vulnerability"]["fix"]["state"] in {"not-fixed", "wont-fix"}
+                        and not m["vulnerability"]["fix"]["versions"]
+                        for m in matches
+                    ),
+                    "general_clean_scan_claim": False,
+                }
+                print(json.dumps(result))
+                return result
             print(
                 json.dumps(
                     {
@@ -358,7 +410,7 @@ def check(path, *, assessment=None, profile=None, root=ROOT, now=None, supplemen
                     }
                 )
             )
-        elif matches:
+        elif policy_matches(data, policy):
             safe = sorted(
                 {
                     (m["vulnerability"]["id"], m["artifact"]["name"], m["artifact"]["version"])
@@ -383,10 +435,12 @@ if __name__ == "__main__":
     parser.add_argument("--assessment", type=Path)
     parser.add_argument("--profile", type=Path)
     parser.add_argument("--supplement", type=Path)
+    parser.add_argument("--policy", choices=["all", "fixable"], default="all")
     arguments = parser.parse_args()
     check(
         arguments.report,
         assessment=arguments.assessment,
         profile=arguments.profile,
         supplement=arguments.supplement,
+        policy=arguments.policy,
     )

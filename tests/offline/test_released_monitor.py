@@ -185,7 +185,7 @@ def test_current_gate_checks_both_archives_against_release_source_and_rejects_ne
         )
         assert kwargs["supplement"] == supplement.relative_to(current)
         checked.append(path.name)
-        real(path, **kwargs, now=NOW)  # Synthetic time belongs only to this offline fixture.
+        return real(path, **kwargs, now=NOW)  # Synthetic time belongs only to this offline fixture.
 
     gate["check"] = check
 
