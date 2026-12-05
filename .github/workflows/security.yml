@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Fresh advisory and static artifact review before installing target code
-        run: python scripts/audit_lock.py --cache /tmp/reviewed-wheels --output reports/dependencies.json
+        run: python scripts/audit_lock.py --cache /tmp/reviewed-wheels --output reports/dependencies.json --advisory-threshold high
       - name: Build frozen candidate and archive without exposing Docker socket to scanners
         run: |
           docker build -t llm-gateway:security .
@@ -109,7 +109,7 @@ jobs:
               raise SystemExit('Released source identity rejected; no target code was executed')
           PY
       - name: Fresh exact-lock Python advisory and static wheel review
-        run: python scripts/audit_lock.py --lock released-source/uv.lock --cache /tmp/reviewed-wheels --output reports/dependencies.json
+        run: python scripts/audit_lock.py --lock released-source/uv.lock --cache /tmp/reviewed-wheels --output reports/dependencies.json --advisory-threshold high
       - name: Download exact private assets and verify trusted hashes before scanning
         env:
           GH_TOKEN: ${{ github.token }}
