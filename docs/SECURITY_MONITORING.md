@@ -25,3 +25,16 @@ fail when those sources report findings. This change does not label filelock
 unaffected or add advisory waivers. A new High/Critical fixable finding still fails.
 The original release assessment expires on 2026-12-08; expiry remains a required
 review event, not an automatically extended approval.
+
+## Scanner resource isolation
+
+Scanner extraction and advisory databases use a private, disk-backed temporary
+directory under `RUNNER_TEMP` (or `/var/tmp`), removed after each invocation.
+Each scanner is limited to 2 GiB memory, no additional swap, one CPU and 256 PIDs.
+The root remains read-only and the Docker socket is never mounted. Resource-limit
+or scanner failures fail the job; they never become a clean result.
+
+Do not run full-image security scans on a production host. Use the isolated CI
+runners and deploy their validated inputs. In particular, never put large image
+extraction/database scratch in unrestricted tmpfs: it consumes host RAM and can
+trigger global OOM kills. Container limits are required even for one-off scans.

@@ -39,19 +39,12 @@ jobs:
           mkdir -p reports
       - name: Full image dependency and OS SBOM
         run: >-
-          docker run --rm --user "$(id -u):$(id -g)" --tmpfs /tmp:mode=1777 --cap-drop ALL --security-opt no-new-privileges
-          --mount type=bind,src=/tmp/gateway-image.tar,dst=/image.tar,readonly
-          --mount type=bind,src=${{ github.workspace }}/reports,dst=/reports
-          ghcr.io/anchore/syft:v1.57.1@sha256:03215d0e98b661d0ecbc8575dbc14d65be1743b5de5df6410aecb7e80f95b060
-          docker-archive:/image.tar -o cyclonedx-json=/reports/image-sbom.cdx.json
+          python3 scripts/run_image_scanner.py /tmp/gateway-image.tar
+          --reports reports --scanner syft --output image-sbom.cdx.json
       - name: Collect raw advisories without granting release approval
         run: |
-          docker run --rm --user "$(id -u):$(id -g)" --tmpfs /tmp:mode=1777 --cap-drop ALL --security-opt no-new-privileges \
-            --mount type=bind,src=/tmp/gateway-image.tar,dst=/image.tar,readonly \
-            --mount type=bind,src=${{ github.workspace }}/reports,dst=/reports \
-            --env GRYPE_DB_CACHE_DIR=/tmp/grype-db \
-            ghcr.io/anchore/grype:v0.121.3@sha256:13113eeceab017260370cf540e1d25442c59665fd07d1b09b66d63bb0c282887 \
-            docker-archive:/image.tar -o json --file /reports/image-advisories.json
+          python3 scripts/run_image_scanner.py /tmp/gateway-image.tar \
+            --reports reports --scanner grype --output image-advisories.json
           python - <<'PYCODE'
           import json, runpy
           from datetime import UTC, datetime
@@ -126,7 +119,7 @@ jobs:
           RELEASE_ASSETS: ${{ runner.temp }}/gateway-release-assets
         run: |
           python - <<'PY'
-          import json, os, runpy, subprocess
+          import json, os, runpy, subprocess, tempfile
           from pathlib import Path
 
           manifest = json.loads(Path('release/0.1.0a4.json').read_text())
@@ -140,16 +133,20 @@ jobs:
           for architecture, files in manifest['platforms'].items():
               report = f'released-{architecture}-advisories.json'
               try:
-                  subprocess.run([
-                      'docker', 'run', '--rm', '--read-only',
-                      '--user', f'{os.getuid()}:{os.getgid()}',
-                      '--tmpfs', '/tmp:mode=1777', '--cap-drop', 'ALL',
-                      '--security-opt', 'no-new-privileges',
-                      '--mount', f'type=bind,src={assets / files["image"]},dst=/image.tar,readonly',
-                      '--mount', f'type=bind,src={reports},dst=/reports',
-                      '--env', 'GRYPE_DB_CACHE_DIR=/tmp/grype-db', scanner,
-                      'docker-archive:/image.tar', '-o', 'json', '--file', f'/reports/{report}',
-                  ], check=True, stdin=subprocess.DEVNULL, timeout=900)
+                  with tempfile.TemporaryDirectory(
+                      prefix='image-scanner-', dir=os.environ.get('RUNNER_TEMP', '/var/tmp')
+                  ) as scratch:
+                      subprocess.run([
+                          'docker', 'run', '--rm', '--read-only',
+                          '--memory', '2g', '--memory-swap', '2g', '--cpus', '1', '--pids-limit', '256',
+                          '--user', f'{os.getuid()}:{os.getgid()}',
+                          '--mount', f'type=bind,src={scratch},dst=/tmp', '--cap-drop', 'ALL',
+                          '--security-opt', 'no-new-privileges',
+                          '--mount', f'type=bind,src={assets / files["image"]},dst=/image.tar,readonly',
+                          '--mount', f'type=bind,src={reports},dst=/reports',
+                          '--env', 'GRYPE_DB_CACHE_DIR=/tmp/grype-db', scanner,
+                          'docker-archive:/image.tar', '-o', 'json', '--file', f'/reports/{report}',
+                      ], check=True, stdin=subprocess.DEVNULL, timeout=900)
                   result = gate(
                       reports / report,
                       assessment=Path('docs/evidence/container-candidate-assessment-2026-11-25.json'),
