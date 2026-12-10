@@ -19,7 +19,7 @@ from llm_gateway.config import ConfigError
 from llm_gateway.config.models import CAPABILITY_REVISION
 from llm_gateway.config.secrets import resolve_credential
 from llm_gateway.contracts import InferenceRequest, SafeError
-from llm_gateway.storage.ledger import LedgerError
+from llm_gateway.storage.ledger import LedgerError, safe_error_code
 
 from .auth import Authenticator, require
 from .compatibility import dashboard, only, openai_request, openai_response
@@ -34,6 +34,32 @@ MAX_RESULT = 16 * 1024 * 1024
 def validate_body_limit(value):
     if type(value) is not int or not 1 <= value <= MAX_BODY:
         raise EngineError("http_body_limit_invalid")
+
+
+def error_status(code):
+    status = 422
+    if code.startswith("authentication_"):
+        status = 401
+    elif "forbidden" in code or "binding" in code:
+        status = 403
+    elif (
+        "conflict" in code
+        or "hold" in code
+        or "quota_consumed" in code
+        or code in {"evidence_identity_mismatch", "configuration_changed_before_admission"}
+    ):
+        status = 409
+    elif "unknown" in code:
+        status = 404
+    elif "budget_exceeded" in code or code == "queue_full":
+        status = 429
+    elif "unavailable" in code or "fenced" in code or code == "service_shutting_down":
+        status = 503
+    elif "deadline" in code:
+        status = 504
+    elif code.startswith("schema_validation_"):
+        status = 502
+    return status
 
 
 def create_app(
@@ -67,6 +93,9 @@ def create_app(
                 return await safe_error(request, error)
             except (sqlite3.Error, OSError) as error:
                 return await unavailable(request, error)
+            identifier = request.headers.get("idempotency-key")
+            if identifier and re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", identifier):
+                request.state.request_id = identifier
             size, chunks = 0, []
             async for chunk in request.stream():
                 size += len(chunk)
@@ -172,12 +201,27 @@ def create_app(
             )
         return response
 
+    def persist_error(request, code, advice):
+        authority = getattr(request.state, "authority", None)
+        request_id = getattr(request.state, "request_id", None)
+        if authority and request_id:
+            engine.ledger.record_error(
+                authority.project,
+                authority.principal,
+                request_id,
+                code=code,
+                advice=advice,
+                trace_id=request.state.trace_id,
+            )
+
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request, error):
+        code = "idempotency_required" if error.status_code == 428 else "http_error"
+        persist_error(request, code, "correct_request")
         return JSONResponse(
             {
                 "error": SafeError(
-                    code="idempotency_required" if error.status_code == 428 else "http_error",
+                    code=code,
                     message="Gateway HTTP request rejected.",
                     advice="correct_request",
                     trace_id=request.state.trace_id,
@@ -190,6 +234,7 @@ def create_app(
     @app.exception_handler(ValidationError)
     @app.exception_handler(KeyError)
     async def validation_error(request, error):
+        persist_error(request, "request_schema_invalid", "correct_request")
         return JSONResponse(
             {
                 "error": SafeError(
@@ -207,30 +252,8 @@ def create_app(
     @app.exception_handler(LedgerError)
     @app.exception_handler(ConfigError)
     async def safe_error(request, error):
-        raw = getattr(error, "code", None) or str(error)
-        code = raw if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", raw) else "request_rejected"
-        status = 422
-        if code.startswith("authentication_"):
-            status = 401
-        elif "forbidden" in code or "binding" in code:
-            status = 403
-        elif (
-            "conflict" in code
-            or "hold" in code
-            or "quota_consumed" in code
-            or code in {"evidence_identity_mismatch", "configuration_changed_before_admission"}
-        ):
-            status = 409
-        elif "unknown" in code:
-            status = 404
-        elif "budget_exceeded" in code or code == "queue_full":
-            status = 429
-        elif "unavailable" in code or "fenced" in code or code == "service_shutting_down":
-            status = 503
-        elif "deadline" in code:
-            status = 504
-        elif code.startswith("schema_validation_"):
-            status = 502
+        code = safe_error_code(error)
+        status = error_status(code)
         metadata = {"X-Gateway-Trace-Id": request.state.trace_id}
         receipts = []
         authority = getattr(request.state, "authority", None)
@@ -257,6 +280,7 @@ def create_app(
             trace_id=metadata["X-Gateway-Trace-Id"],
             receipt_id=metadata.get("X-Gateway-Receipt-Id"),
         )
+        persist_error(request, safe.code, safe.advice)
         return JSONResponse(
             {
                 "error": safe.model_dump(mode="json"),
@@ -390,6 +414,22 @@ def create_app(
     @app.get("/v1/requests/{request_id}")
     async def lookup(request_id: str, request: Request):
         authority = authenticate(request, "receipts:own")
+        failure = engine.ledger.request_error(authority.project, authority.principal, request_id)
+        if failure:
+            try:
+                engine.ledger.request(authority.project, authority.principal, request_id)
+            except LedgerError:
+                safe = SafeError(
+                    code=failure["error_code"],
+                    message="Gateway rejected the request; correct it before retrying.",
+                    advice=failure["error_advice"],
+                    trace_id=failure["trace_id"],
+                )
+                return JSONResponse(
+                    {"error": safe.model_dump(mode="json")},
+                    status_code=error_status(safe.code),
+                    headers={"X-Gateway-Trace-Id": safe.trace_id},
+                )
         result = engine.lookup(authority, request_id)
         format = request.query_params.get("format")
         if format not in {None, "dashboard"}:

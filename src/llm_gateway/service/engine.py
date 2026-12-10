@@ -22,7 +22,7 @@ from llm_gateway.providers.pricing import estimate_usd, reserve_usd
 from llm_gateway.providers.process import OwnedProviderProcess
 from llm_gateway.providers.runtime import ProviderEvidence, ProviderFailure
 from llm_gateway.storage.buckets import bind_bucket
-from llm_gateway.storage.ledger import Ledger, LedgerError, exact_money
+from llm_gateway.storage.ledger import Ledger, LedgerError, exact_money, safe_error_code
 from llm_gateway.storage.periods import period_window
 from llm_gateway.storage.results import Results
 
@@ -176,12 +176,24 @@ class Engine:
     def lookup(self, authority, request_id):
         row = self.owned_request(authority, request_id)
         retained = self.results.get(authority.project, authority.principal, request_id)
+        error = (
+            SafeError(
+                code=row["error_code"],
+                message="Inference output unavailable; inspect its receipt.",
+                advice=row["error_advice"] or "query_receipt",
+                trace_id=row["trace_id"],
+                receipt_id=None,
+            )
+            if row["error_code"]
+            else None
+        )
         if retained and row["execution_status"] == retained.execution_status:
             receipts = self.receipts(authority, request_id)
             return retained.model_copy(
                 update={
                     "receipts": receipts,
                     "model": receipts[-1].model if receipts else retained.model,
+                    "error": error or retained.error,
                 }
             )
         snapshot = self.registry.get(authority.project, row["config_digest"])
@@ -203,6 +215,7 @@ class Engine:
                 upstream_model=profile.upstream_model,
             ),
             receipts=receipts,
+            error=error,
             provider_metadata={
                 "result_available": False,
                 "recorded_output_status": row["output_status"],
@@ -595,6 +608,8 @@ class Engine:
                 if time.monotonic() >= deadline
                 else "failed",
                 output_status="unavailable",
+                error_code=safe_error_code(error),
+                error_advice="query_receipt",
             )
             raise EngineError(str(error)) from None
         finally:
@@ -650,6 +665,8 @@ class Engine:
                 execution_status=execution,
                 output_status=output.status,
                 result_ref=reference,
+                error_code=result.error.code if result.error else None,
+                error_advice=result.error.advice if result.error else None,
                 connection=connection,
             )
         return result
