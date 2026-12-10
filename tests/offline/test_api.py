@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -9,7 +10,7 @@ from test_ledger import request as canonical_request
 from llm_gateway.config import load_project_config
 from llm_gateway.isolation.process import WorkerFailure
 from llm_gateway.service.api import create_app
-from llm_gateway.service.engine import Authority
+from llm_gateway.service.engine import Authority, EngineError
 
 pytestmark = pytest.mark.offline
 
@@ -97,8 +98,98 @@ def test_validation_worker_failure_maps_to_appropriate_http_status(
     )
     assert response.status_code == status
     assert response.json()["error"]["code"] == "schema_validation_" + failure_code
+    persisted = engine.ledger.request_error("project-a", "owner", "one")
+    assert persisted["error_code"] == "schema_validation_" + failure_code
+    assert persisted["error_advice"] == "query_receipt"
+    assert engine.ledger.request("project-a", "owner", "one")["error_code"] == (
+        "schema_validation_" + failure_code
+    )
+    status = client.get("/v1/requests/one", headers=auth())
+    assert status.json()["error"]["code"] == "schema_validation_" + failure_code
+    from llm_gateway.storage.outbox import export_trace
+
+    trace = engine.store.root / "trace.jsonl"
+    assert export_trace(engine.store, "project-a", trace) > 0
+    exported = [json.loads(line) for line in trace.read_text().splitlines()]
+    finished = next(
+        event
+        for event in exported
+        if event["request_id"] == "one" and event["event"] == "request_finished"
+    )
+    assert finished["error_code"] == "schema_validation_" + failure_code
+    assert finished["error_advice"] == "query_receipt"
     if failure_code == "worker_process_lost":
         assert len(calls) == 1
+
+
+def test_schema_error_and_pre_dispatch_engine_error_are_durable_without_payload_leaks(
+    service, monkeypatch
+):
+    client, engine, _, _ = service
+    malformed = canonical_request().model_dump(mode="json")
+    malformed["input"]["messages"] = []
+    response = client.post("/v1/inferences", json=malformed, headers=auth())
+    assert response.status_code == 422
+    rejection = engine.ledger.request_error("project-a", "owner", "one")
+    assert rejection["error_code"] == "request_schema_invalid"
+    assert rejection["error_advice"] == "correct_request"
+    assert "message" not in str(rejection)
+    status = client.get("/v1/requests/one", headers=auth())
+    assert status.status_code == 422
+    assert status.json()["error"]["code"] == "request_schema_invalid"
+
+    def reject(*args, **kwargs):
+        raise EngineError("engine_rejection")
+
+    monkeypatch.setattr(engine, "_authorize", reject)
+    rejected = canonical_request("engine-rejected").model_dump(mode="json")
+    response = client.post("/v1/inferences", json=rejected, headers=auth())
+    assert response.status_code == 422
+    failure = engine.ledger.request_error("project-a", "owner", "engine-rejected")
+    assert failure["error_code"] == "engine_rejection"
+
+    def reject_with_private_text(*args, **kwargs):
+        raise EngineError("private engine exception text")
+
+    monkeypatch.setattr(engine, "_authorize", reject_with_private_text)
+    rejected = canonical_request("engine-error-text").model_dump(mode="json")
+    response = client.post("/v1/inferences", json=rejected, headers=auth())
+    assert response.status_code == 422
+    failure = engine.ledger.request_error("project-a", "owner", "engine-error-text")
+    assert failure["error_code"] == "request_rejected"
+    assert "private engine exception text" not in str(failure)
+    with engine.store.connection() as db:
+        assert db.execute("SELECT count(*) FROM attempts").fetchone()[0] == 0
+    with engine.store.connection() as db:
+        events = [
+            row["event_json"]
+            for row in db.execute(
+                "SELECT event_json FROM trace_outbox WHERE request_id IN (?,?,?)",
+                ("one", "engine-rejected", "engine-error-text"),
+            )
+        ]
+    assert all("private engine exception text" not in event for event in events)
+
+
+def test_success_request_has_no_persisted_error(service):
+    client, engine, _, _ = service
+    response = client.post(
+        "/v1/inferences",
+        json=canonical_request().model_dump(mode="json"),
+        headers=auth(),
+    )
+    assert response.status_code == 200
+    row = engine.ledger.request("project-a", "owner", "one")
+    assert row["error_code"] is None and row["error_advice"] is None
+
+
+def test_http_exception_with_idempotency_key_is_durable(service):
+    client, engine, _, _ = service
+    response = client.get("/does-not-exist", headers=auth(identifier="http-rejected"))
+    assert response.status_code == 404
+    rejection = engine.ledger.request_error("project-a", "owner", "http-rejected")
+    assert rejection["error_code"] == "http_error"
+    assert rejection["error_advice"] == "correct_request"
 
 
 @pytest.mark.parametrize(

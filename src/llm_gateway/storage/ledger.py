@@ -6,6 +6,7 @@ transition and a sanitized trace event in the same SQLite transaction.
 
 import hashlib
 import json
+import re
 import uuid
 from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
@@ -37,6 +38,13 @@ def exact_money(function):
 def fingerprint(request: InferenceRequest) -> str:
     body = request.model_dump(mode="json", exclude={"request_id"})
     return hashlib.sha256(canonical_json(body).encode()).hexdigest()
+
+
+def safe_error_code(error) -> str:
+    raw = getattr(error, "code", None) or str(error)
+    if isinstance(raw, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", raw):
+        return raw
+    return "request_rejected"
 
 
 def _event(connection, project, request, event, **metadata):
@@ -250,6 +258,10 @@ class Ledger:
                     (now + timedelta(seconds=timeout)).isoformat(),
                 ),
             )
+            connection.execute(
+                "DELETE FROM request_errors WHERE project_id=? AND principal_id=? AND request_id=?",
+                (project, principal, request.request_id),
+            )
             _event(
                 connection,
                 project,
@@ -272,6 +284,82 @@ class Ledger:
         if row is None:
             raise LedgerError("request_unknown")
         return dict(row)
+
+    def request_error(self, project: str, principal: str, request_id: str) -> dict | None:
+        with self.store.connection() as connection:
+            row = connection.execute(
+                "SELECT error_code,error_advice,trace_id FROM requests "
+                "WHERE project_id=? AND principal_id=? AND request_id=?",
+                (project, principal, request_id),
+            ).fetchone()
+            if row and row["error_code"]:
+                return dict(row)
+            row = connection.execute(
+                "SELECT error_code,error_advice,trace_id FROM request_errors "
+                "WHERE project_id=? AND principal_id=? AND request_id=?",
+                (project, principal, request_id),
+            ).fetchone()
+        return dict(row) if row else None
+
+    def record_error(self, project, principal, request_id, *, code, advice, trace_id) -> None:
+        if not isinstance(code, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", code):
+            code = "request_rejected"
+        if advice not in {"query_receipt", "reconcile", "correct_request"}:
+            advice = "correct_request"
+        with self.store.transaction() as connection:
+            row = connection.execute(
+                "SELECT execution_status,output_status FROM requests "
+                "WHERE project_id=? AND principal_id=? AND request_id=?",
+                (project, principal, request_id),
+            ).fetchone()
+            if row is None:
+                connection.execute(
+                    "INSERT INTO request_errors VALUES (?,?,?,?,?,?,?) "
+                    "ON CONFLICT(project_id,principal_id,request_id) DO UPDATE SET "
+                    "error_code=excluded.error_code,error_advice=excluded.error_advice,"
+                    "trace_id=excluded.trace_id,created_at=excluded.created_at",
+                    (
+                        project,
+                        principal,
+                        request_id,
+                        code,
+                        advice,
+                        trace_id,
+                        datetime.now(UTC).isoformat(),
+                    ),
+                )
+                _event(
+                    connection,
+                    project,
+                    request_id,
+                    "request_finished",
+                    execution_status="failed",
+                    output_status="unavailable",
+                    error_code=code,
+                    error_advice=advice,
+                )
+                return
+            changed = connection.execute(
+                "UPDATE requests SET error_code=?,error_advice=?,"
+                "execution_status=CASE WHEN execution_status='in_progress' "
+                "THEN 'failed' ELSE execution_status END,"
+                "output_status=CASE WHEN execution_status='in_progress' "
+                "THEN 'unavailable' ELSE output_status END "
+                "WHERE project_id=? AND principal_id=? AND request_id=? "
+                "AND error_code IS NULL",
+                (code, advice, project, principal, request_id),
+            ).rowcount
+            if changed and row["execution_status"] == "in_progress":
+                _event(
+                    connection,
+                    project,
+                    request_id,
+                    "request_finished",
+                    execution_status="failed",
+                    output_status="unavailable",
+                    error_code=code,
+                    error_advice=advice,
+                )
 
     @exact_money
     def admit(
@@ -438,10 +526,16 @@ class Ledger:
         execution_status,
         output_status,
         result_ref=None,
+        error_code=None,
+        error_advice=None,
         connection=None,
     ):
         if execution_status not in {"completed", "failed", "cancelled", "timed_out"}:
             raise LedgerError("execution_status_invalid")
+        if error_code is not None:
+            error_code = safe_error_code(error_code)
+        if error_advice not in {None, "query_receipt", "reconcile", "correct_request"}:
+            error_advice = "query_receipt"
         transaction = (
             nullcontext(connection) if connection is not None else self.store.transaction()
         )
@@ -453,10 +547,20 @@ class Ledger:
             ).fetchone():
                 raise LedgerError("attempt_not_settled")
             changed = connection.execute(
-                "UPDATE requests SET execution_status=?,output_status=?,result_ref=? WHERE "
+                "UPDATE requests SET execution_status=?,output_status=?,result_ref=?,"
+                "error_code=?,error_advice=? WHERE "
                 "project_id=? AND principal_id=? AND request_id=? AND "
                 "execution_status='in_progress'",
-                (execution_status, output_status, result_ref, project, principal, request_id),
+                (
+                    execution_status,
+                    output_status,
+                    result_ref,
+                    error_code,
+                    error_advice,
+                    project,
+                    principal,
+                    request_id,
+                ),
             ).rowcount
             if changed:
                 _event(
@@ -466,6 +570,8 @@ class Ledger:
                     "request_finished",
                     execution_status=execution_status,
                     output_status=output_status,
+                    error_code=error_code,
+                    error_advice=error_advice,
                 )
 
     def cancel(self, project, principal, request_id):

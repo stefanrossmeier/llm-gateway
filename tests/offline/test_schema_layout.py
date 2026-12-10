@@ -8,6 +8,7 @@ from llm_gateway.storage.backup import checked_database, restore
 from llm_gateway.storage.sqlite import (
     MIGRATION_2,
     MIGRATION_3,
+    MIGRATION_4,
     SCHEMA,
     SCHEMA_VERSION,
     StateStore,
@@ -45,6 +46,45 @@ def test_every_supported_original_layout_migrates_with_history_intact(tmp_path, 
         )
 
 
+def test_current_file_backed_schema_migrates_without_losing_existing_requests(tmp_path):
+    root, path = database(tmp_path, SCHEMA + MIGRATION_2 + MIGRATION_3 + "PRAGMA user_version=3;")
+    with sqlite3.connect(path) as connection:
+        connection.execute(
+            "INSERT INTO config_snapshots VALUES (?,?,?,?,?)",
+            ("project-a", "a" * 64, "{}", "{}", "revision"),
+        )
+        connection.execute(
+            "INSERT INTO requests "
+            "(project_id,principal_id,request_id,fingerprint,config_digest,alias,operation,"
+            "context_json,limits_json,trace_id,created_at,deadline_at) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                "project-a",
+                "owner",
+                "existing-request",
+                "fingerprint",
+                "a" * 64,
+                "summary",
+                "chat",
+                "{}",
+                "{}",
+                "trace",
+                "created",
+                "deadline",
+            ),
+        )
+
+    store = StateStore(root)
+    StateStore(root)
+    with store.connection() as connection:
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+        row = connection.execute(
+            "SELECT request_id,error_code,error_advice FROM requests"
+        ).fetchone()
+        assert tuple(row) == ("existing-request", None, None)
+        assert connection.execute("SELECT count(*) FROM request_errors").fetchone()[0] == 0
+
+
 @pytest.mark.parametrize(
     "change",
     [
@@ -56,7 +96,9 @@ def test_every_supported_original_layout_migrates_with_history_intact(tmp_path, 
     ],
 )
 def test_same_version_cannot_hide_changed_durable_schema(tmp_path, change):
-    script = SCHEMA + MIGRATION_2 + MIGRATION_3 + f"PRAGMA user_version={SCHEMA_VERSION};"
+    script = (
+        SCHEMA + MIGRATION_2 + MIGRATION_3 + MIGRATION_4 + f"PRAGMA user_version={SCHEMA_VERSION};"
+    )
     if change == "weakened_constraint":
         script = script.replace("CHECK(ordinal>0)", "CHECK(ordinal>=0)")
     root, path = database(tmp_path, script)

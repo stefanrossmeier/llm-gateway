@@ -9,7 +9,17 @@ from contextlib import closing, contextmanager
 from functools import lru_cache
 from pathlib import Path
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
+MIGRATION_4 = """
+ALTER TABLE requests ADD COLUMN error_code TEXT;
+ALTER TABLE requests ADD COLUMN error_advice TEXT;
+CREATE TABLE request_errors (
+ project_id TEXT NOT NULL, principal_id TEXT NOT NULL, request_id TEXT NOT NULL,
+ error_code TEXT NOT NULL, error_advice TEXT NOT NULL, trace_id TEXT NOT NULL,
+ created_at TEXT NOT NULL,
+ PRIMARY KEY(project_id,principal_id,request_id)
+);
+"""
 MIGRATION_3 = """
 CREATE TABLE retained_prompts (
  project_id TEXT NOT NULL, principal_id TEXT NOT NULL, request_id TEXT NOT NULL,
@@ -120,13 +130,15 @@ def _expected_schema(version):
             script += MIGRATION_2
         if version >= 3:
             script += MIGRATION_3
+        if version >= 4:
+            script += MIGRATION_4
         expected.executescript(script)
         return _schema_objects(expected)
 
 
 def verify_schema(connection, version=SCHEMA_VERSION):
     """A version number alone cannot prove required constraints/tables exist."""
-    if version not in {1, 2, 3} or _schema_objects(connection) != _expected_schema(version):
+    if version not in {1, 2, 3, 4} or _schema_objects(connection) != _expected_schema(version):
         raise StoreError("state_schema_layout_unrecognized")
 
 
@@ -237,7 +249,7 @@ class StateStore:
             raise StoreError("state_database_must_be_owner_only")
         with self.connection() as connection:
             version = connection.execute("PRAGMA user_version").fetchone()[0]
-            if version not in {0, 1, 2, SCHEMA_VERSION}:
+            if version not in {0, 1, 2, 3, SCHEMA_VERSION}:
                 raise StoreError("state_schema_version_unsupported")
             if version == 0:
                 tables = connection.execute("SELECT name FROM sqlite_master").fetchall()
@@ -249,6 +261,7 @@ class StateStore:
                 migrations = SCHEMA if version == 0 else ""
                 migrations += MIGRATION_2 if version < 2 else ""
                 migrations += MIGRATION_3 if version < 3 else ""
+                migrations += MIGRATION_4 if version < 4 else ""
                 connection.executescript(
                     "BEGIN IMMEDIATE;\n"
                     + migrations
