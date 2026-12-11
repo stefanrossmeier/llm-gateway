@@ -25,6 +25,12 @@ docker build -t llm-gateway:candidate .
 python3 scripts/check_container.py --image llm-gateway:candidate
 ```
 
+The final image upgrades only `libc6` and `libc-bin` to the pinned Debian
+version `2.41-12+deb13u6` and asserts that glibc meets this security floor.
+The build stage's OS packages are not copied into the runtime image. Unlike the
+digest-pinned base, APT repository metadata and package availability can change;
+the version pins limit drift but do not guarantee byte-for-byte reproducibility.
+
 [Compose templates](../deploy/compose.yaml) require an explicit immutable image
 and private project paths. Provider keys, bearer tokens and accounting state are
 runtime mounts, never image inputs. Read [operations](OPERATIONS.md).
