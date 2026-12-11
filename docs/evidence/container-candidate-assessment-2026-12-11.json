@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "release_applicability_approved": true,
-  "reviewed_by": "Stefan Rossmeier: owner-approved restricted-profile dispositions for CVE-2026-146837, CVE-2026-146838 and CVE-2026-148636 at release 0.1.0a5",
+  "reviewed_by": "Stefan Rossmeier: owner-approved restricted-profile dispositions for CVE-2026-146837, CVE-2026-146838, CVE-2026-148636, CVE-2026-145576, CVE-2026-145112 and CVE-2026-145577 at release 0.1.0a5",
   "reviewed_at": "2026-12-11T08:51:39.466854+00:00",
   "expires_at": "2026-12-24T08:51:39.466854+00:00",
-  "candidate_source_commit": "7fbcfdd34169dc9ddb8e34f253e054cca6978245",
+  "candidate_source_commit": "fac0dd72edbb244326f820ca6c03ad79b4a73cb2",
   "scanner_version": "0.121.3",
   "scanner_policy_sha256": "e43efdc967ef749a229fb21574c143a0d6e1747b23b670f8ac2e2151d87a02d6",
   "distro": {
@@ -16,7 +16,7 @@
     "arm64": {
       "authored_source_sha256": "d027e26b78625a1908996d80c170637560975e5246773cd320895985ebceb94a",
       "authored_source_files": 53,
-      "image_runtime_identity_sha256": "4855030d4c8c68f12b2ddf425350f6f42350d5c81fabcae83d742bd0c6c02740",
+      "image_runtime_identity_sha256": "313a1aba2c3e08607d8301c340c87d5c45ab56530b1236363ed441e320e644a7",
       "architecture": "aarch64",
       "python_version": "3.12.16",
       "openssl_version": "OpenSSL 3.5.7 9 Jun 2026",
@@ -72,13 +72,15 @@
       "effective_capabilities": "0000000000000000",
       "no_new_privileges": true,
       "read_only_root": true,
+      "resolved_container_image": "sha256:ad1f66301d586760782e137b49ca3f1006fb5720626f2bba948830686281a1b0",
+      "platform_manifest_digest": "sha256:ad1f66301d586760782e137b49ca3f1006fb5720626f2bba948830686281a1b0",
       "inference_performed": false,
       "applicability_approved": false
     },
     "amd64": {
       "authored_source_sha256": "d027e26b78625a1908996d80c170637560975e5246773cd320895985ebceb94a",
       "authored_source_files": 53,
-      "image_runtime_identity_sha256": "14ab126ad2455deebf219251eb7baf42f9f70e2603f1cda997c389cf6b2f6019",
+      "image_runtime_identity_sha256": "ed285a3c051aa4f474f5945884cad9bd06c5aad8ba47d49558d7c67a1371ddd7",
       "architecture": "x86_64",
       "python_version": "3.12.16",
       "openssl_version": "OpenSSL 3.5.7 9 Jun 2026",
@@ -134,6 +136,8 @@
       "effective_capabilities": "0000000000000000",
       "no_new_privileges": true,
       "read_only_root": true,
+      "resolved_container_image": "sha256:bbc4037429cd0bf6d01bd70b9a4788d0aeede7406c09848b9a246ea6448ae10a",
+      "platform_manifest_digest": "sha256:bbc4037429cd0bf6d01bd70b9a4788d0aeede7406c09848b9a246ea6448ae10a",
       "inference_performed": false,
       "applicability_approved": false
     }
@@ -149,6 +153,7 @@
     "deploy/install_security_updates.sh": "7a9d9c5720359f66db9c4309da719a82b6ba4105e06a5fd29c921ad0dcd511e7",
     "docs/PROVIDERS.md": "328255d7f08c2bc1f16ee6a29db4260ad0fb6a2c936f279308b84790080d759b",
     "docs/evidence/CPP_SOURCE_PROFILE_2026-11-11.md": "297790cbb0043727a7555616232fc717d4038594927a3cf28e6d551d8c7cc8bb",
+    "docs/evidence/GLIBC_CVE-2026-145112_2026-12-11.md": "0e92f700134a4ed7417f113c90c7e82f172c6162484c1ec5fbb4b065d8a62d4c",
     "docs/evidence/GLIBC_CVE-2026-146837_2026-12-11.md": "b503d3448369f6452bdd2e7650ff1edec0a25bf013aa38c325a22ed5a35fca16",
     "docs/evidence/GLIBC_CVE-2026-146838_2026-12-11.md": "0e38ef6d8cf2b246e963bc95d7b0d5bff9a57ac0bcef30abd9165d80d5a45555",
     "docs/evidence/GLIBC_PROFILE_2026-11-11.md": "4fb71e293741ddcf7d0f7945ab0ffe349f4f91fb34af5b7a2c3f10e8b1aab71b",
@@ -160,11 +165,13 @@
     "docs/evidence/PROVIDER_CONFIG_REVIEW_2026-11-25.md": "9c8377e509db9282c7b56c8826cabb01df16fd342784972933dce47f55ef3731",
     "docs/evidence/PYTHON_PROFILE_2026-11-11.md": "417a3687b1f7100fdc7cd787bb9d83e9a968ec5d7e3e99bf4bd480696083e8f5",
     "docs/evidence/RELEASED_ADVISORY_REVIEW_2026-11-30.md": "d5776e0dc747b00ccf104c285cfaa2c6504578364ce3a7fc314330fd7fe381fc",
+    "docs/evidence/SQLITE_CVE-2026-145576_2026-12-11.md": "ea752a4a9f76f662deb463bdf2cc8239e004b1e731a77109f0a73250aa0b9782",
+    "docs/evidence/SQLITE_CVE-2026-145577_2026-12-11.md": "4424539c817a5c4fd148f8be336dbb0c00b28a432a16bd874056ea210918898f",
     "docs/evidence/SQLITE_PROFILE_2026-11-11.md": "cc19274e7f81e73ac6e5f44d47a44e13cc9aa78a9c6b6bba274afb3f2267e835",
     "docs/evidence/TARFILE_CVE-2026-107784_2026-12-03.md": "0e7150d963ce3a094b911799f970ac16b9db7d28e0d8d8a4c198e02db60ac073",
     "docs/evidence/container-source-assessments-2026-11-11.json": "e2765042e70b862f08c82a3811dfaf1b31c3b7a9467dcecaf4e510154488ca7e",
     "docs/evidence/dependency-review-2026-11-22.json": "f94f55fb71d7d210389db2136cadc639e522d784f865a7afd73bcc476bb5335f",
-    "docs/evidence/dependency-review-2026-11-25.json": "be759fc74d237d41ae71a6793cac83455121c253ec1ea255942a09817e6a82f4",
+    "docs/evidence/dependency-review-2026-11-25.json": "bacc7ead89ceafe0c336f60cabc43acdb8f912e905cc0e9ddf01800f11bb991f",
     "docs/evidence/native-source-review-2026-11-11.json": "cd66e215da34c26662de65c1bbc6a429d40d9a4498e085751814ac3ee20ef1f1",
     "examples/free-chat/compose.yaml": "8f2fd44427b09b4b4c9b5082d2dc2aea4e8c86ea6e93a4d863cecbfac46353a3",
     "examples/free-chat/demo.py": "2218a494a94e2f803e6a335a5e273349da6a122bc62e3cfe28a1611a955a67c5",
@@ -175,7 +182,7 @@
     "pyproject.toml": "4546410bf511437e2a75242d94eaac990746c75758db6b4122090e6417800978",
     "scripts/check_image_advisories.py": "4ce41e1ddacbad4bced60b04d9eb16ec9edb3c5d311b5346869a801d3cb5cca6",
     "scripts/check_release_assets.py": "662a64116776d099f09e770d6d875627a65e52f3d849406ad2b880a8a9a84c81",
-    "scripts/probe_native_profile.py": "dd700b3ddb43788796c55bf4caeea3a2d9f24585a481aa18a96fc2597cedcbdd",
+    "scripts/probe_native_profile.py": "f3a9c19ede358dbe57d9b4da5ed09b7165d4dc31610fe024ef5fb2f724b3306e",
     "src/llm_gateway/config/providers/openai.json": "6116ca323a61799a35e24aa8eebc7b4ca73824b1f05df1e08d682de04ea01581",
     "src/llm_gateway/config/providers/openrouter.json": "d92d751942358c649b2c2532a0dc3327ea8c2d8f01d6ad330cd96f0aa9bca97a",
     "tests/offline/test_provider_runtime.py": "25ad41ec762a2aa2f87519ba707f051eb7dc33b0bf0fee4275b508b70f0c462d",
@@ -2335,6 +2342,57 @@
           "type": "deb",
           "name": "perl-base",
           "version": "5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145576",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-145576",
+      "source_assessment": "SQLITE_CVE-2026-145576_2026-12-11.md",
+      "source_assessment_sha256": "ea752a4a9f76f662deb463bdf2cc8239e004b1e731a77109f0a73250aa0b9782",
+      "disposition": "not_affected_restricted_profile",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145112",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-145112",
+      "source_assessment": "GLIBC_CVE-2026-145112_2026-12-11.md",
+      "source_assessment_sha256": "0e92f700134a4ed7417f113c90c7e82f172c6162484c1ec5fbb4b065d8a62d4c",
+      "disposition": "not_affected_restricted_profile",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc-bin",
+          "version": "2.41-12+deb13u6"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc6",
+          "version": "2.41-12+deb13u6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145577",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-145577",
+      "source_assessment": "SQLITE_CVE-2026-145577_2026-12-11.md",
+      "source_assessment_sha256": "4424539c817a5c4fd148f8be336dbb0c00b28a432a16bd874056ea210918898f",
+      "disposition": "not_affected_restricted_profile",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2"
         }
       ]
     }

@@ -1,0 +1,28 @@
+{
+  "version": "0.1.0a5",
+  "source_commit": "fac0dd72edbb244326f820ca6c03ad79b4a73cb2",
+  "authored_source_sha256": "d027e26b78625a1908996d80c170637560975e5246773cd320895985ebceb94a",
+  "created_at": "2026-12-11T09:10:54+00:00",
+  "platforms": {
+    "arm64": {
+      "raw_matches": 228,
+      "distinct_advisories": 104
+    },
+    "amd64": {
+      "raw_matches": 228,
+      "distinct_advisories": 104
+    }
+  },
+  "verification": {
+    "offline_tests": "Full suite failed during collection; targeted release gate tests passed (3).",
+    "lock_approval_passed": true,
+    "image_assessment_gate_passed": false,
+    "paid_inference_performed": false,
+    "telegram_delivery_performed": false
+  },
+  "security_scope": [
+    "Raw scans retain 228 matches across 104 advisory IDs per architecture; this is not a generally clean or fully patched OS image.",
+    "The image assessment gate rejected three unreviewed advisory IDs on both architectures.",
+    "Changed artifacts, protocol/native behavior, new findings or expired assessments require a new review. Monitoring cannot renew approval."
+  ]
+}
