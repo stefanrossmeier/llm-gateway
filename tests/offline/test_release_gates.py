@@ -17,9 +17,7 @@ def test_lock_review_binds_exact_bytes_and_rejects_new_findings(tmp_path):
     review_name = "dependency-review-2026-12-11.json"
     lock_bytes = (ROOT / "uv.lock").read_bytes()
     (tmp_path / "uv.lock").write_bytes(lock_bytes)
-    original = json.loads(
-        (ROOT / "docs/evidence/dependency-review-2026-11-25.json").read_text()
-    )
+    original = json.loads((ROOT / "docs/evidence/dependency-review-2026-11-25.json").read_text())
     original["lock_sha256"] = hashlib.sha256(lock_bytes).hexdigest()
     original["packages"] = [
         {"name": package["name"], "version": package["version"]}
