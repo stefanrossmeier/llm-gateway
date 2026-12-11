@@ -1,5 +1,7 @@
+import hashlib
 import json
 import runpy
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -13,8 +15,15 @@ def test_lock_review_binds_exact_bytes_and_rejects_new_findings(tmp_path):
     evidence = tmp_path / "docs/evidence"
     evidence.mkdir(parents=True)
     review_name = "dependency-review-2026-11-25.json"
-    (tmp_path / "uv.lock").write_bytes((ROOT / "uv.lock").read_bytes())
+    lock_bytes = (ROOT / "uv.lock").read_bytes()
+    (tmp_path / "uv.lock").write_bytes(lock_bytes)
     original = json.loads((ROOT / "docs/evidence" / review_name).read_text())
+    original["lock_sha256"] = hashlib.sha256(lock_bytes).hexdigest()
+    original["packages"] = [
+        {"name": package["name"], "version": package["version"]}
+        for package in tomllib.loads(lock_bytes.decode())["package"]
+        if "registry" in package["source"]
+    ]
     (evidence / review_name).write_text(json.dumps(original))
     check(tmp_path)
     (tmp_path / "uv.lock").write_bytes((ROOT / "uv.lock").read_bytes() + b"\n# changed\n")

@@ -90,6 +90,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--image", required=True)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--platform", help="Container platform, for example linux/arm64")
     args = parser.parse_args()
     source = (ROOT / "tests/offline/test_provider_runtime.py").read_bytes()
     tree = ast.parse(source)
@@ -116,6 +117,7 @@ def main():
                 "docker",
                 "run",
                 "--pull=never",
+                *(["--platform", args.platform] if args.platform is not None else []),
                 "--name",
                 name,
                 "-i",
@@ -137,7 +139,8 @@ def main():
             input=script,
             capture_output=True,
             text=True,
-            timeout=90,
+            # Cross-architecture emulation can take substantially longer.
+            timeout=600 if args.platform else 90,
         )
         if result.returncode:
             raise SystemExit("Native profile probe failed; no applicability approval produced")
