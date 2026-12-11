@@ -14,6 +14,11 @@ FROM python:3.12.16-slim-trixie@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194
 LABEL org.opencontainers.image.source="https://github.com/stefanrossmeier/llm-gateway" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.title="llm-gateway"
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --only-upgrade \
+      libc6=2.41-12+deb13u6 libc-bin=2.41-12+deb13u6 \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libc6)" ge '2.41-12+deb13u6' \
+    && rm -rf /var/lib/apt/lists/*
 COPY deploy/install_security_updates.sh /tmp/install-security-updates.sh
 RUN sh /tmp/install-security-updates.sh && rm /tmp/install-security-updates.sh
 RUN rm -rf /usr/local/lib/python3.12/site-packages/pip \
