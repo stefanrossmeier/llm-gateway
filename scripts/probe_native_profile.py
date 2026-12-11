@@ -5,6 +5,7 @@ import ast
 import hashlib
 import json
 import subprocess
+import tarfile
 import uuid
 from pathlib import Path
 
@@ -86,10 +87,32 @@ print("NATIVE_PROFILE " + json.dumps({
 """
 
 
+def archive_runtime_identity(path, machine):
+    with tarfile.open(path, "r:*") as archive:
+        manifest = json.load(archive.extractfile("manifest.json"))
+        if len(manifest) != 1:
+            raise SystemExit("Native profile archive must contain exactly one image")
+        config = json.load(archive.extractfile(manifest[0]["Config"]))
+    architectures = {"x86_64": "amd64", "aarch64": "arm64"}
+    if config["architecture"] != architectures.get(machine, machine):
+        raise SystemExit("Native profile archive architecture differs from the probed container")
+    identity = {
+        "architecture": config["architecture"],
+        "os": config["os"],
+        "rootfs_diff_ids": config["rootfs"]["diff_ids"],
+        "config": config["config"],
+    }
+    return hashlib.sha256(
+        json.dumps(identity, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    ).hexdigest()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--image", required=True)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--platform", help="Container platform, for example linux/arm64")
+    parser.add_argument("--archive", type=Path, help="Docker archive to bind to the profile")
     args = parser.parse_args()
     source = (ROOT / "tests/offline/test_provider_runtime.py").read_bytes()
     tree = ast.parse(source)
@@ -116,6 +139,7 @@ def main():
                 "docker",
                 "run",
                 "--pull=never",
+                *(["--platform", args.platform] if args.platform is not None else []),
                 "--name",
                 name,
                 "-i",
@@ -137,7 +161,8 @@ def main():
             input=script,
             capture_output=True,
             text=True,
-            timeout=90,
+            # Cross-architecture emulation can take substantially longer.
+            timeout=600 if args.platform else 90,
         )
         if result.returncode:
             raise SystemExit("Native profile probe failed; no applicability approval produced")
@@ -163,16 +188,21 @@ def main():
             "rootfs_diff_ids": installed_image["RootFS"]["Layers"],
             "config": installed_image["Config"],
         }
-        report = json.loads(lines[0]) | {
+        profile = json.loads(lines[0])
+        report = profile | {
             "resolved_container_image": image_id,
             # Modern Docker returns an index ID in .Image. Match the platform
             # manifest too, since scanners describe its config/manifest IDs.
             "platform_manifest_digest": container.get("ImageManifestDescriptor", {}).get("digest"),
-            # docker save can transcode OCI -> Docker manifests. Executed layer
-            # bytes and the entire execution config remain identical.
-            "image_runtime_identity_sha256": hashlib.sha256(
-                json.dumps(runtime_identity, sort_keys=True, separators=(",", ":")).encode()
-            ).hexdigest(),
+            # Bind to the archive when supplied; otherwise preserve the
+            # installed-image identity used by existing callers.
+            "image_runtime_identity_sha256": (
+                archive_runtime_identity(args.archive, profile["architecture"])
+                if args.archive is not None
+                else hashlib.sha256(
+                    json.dumps(runtime_identity, sort_keys=True, separators=(",", ":")).encode()
+                ).hexdigest()
+            ),
             "inference_performed": False,
             "source_fixture_sha256": hashlib.sha256(source).hexdigest(),
             "applicability_approved": False,

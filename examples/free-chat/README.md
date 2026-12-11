@@ -11,7 +11,7 @@ provider account, API key, local Python packages, or gateway build is needed.
 The client runs in the same released image and uses its installed GatewayClient.
 
 ```sh
-git clone --branch v0.1.0a4 https://github.com/stefanrossmeier/llm-gateway.git
+git clone --branch v0.1.0a5 https://github.com/stefanrossmeier/llm-gateway.git
 cd llm-gateway/examples/free-chat
 python3 prepare.py
 docker compose --env-file .release.env up -d --wait

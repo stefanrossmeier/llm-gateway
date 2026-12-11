@@ -7,7 +7,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "llm-gateway"
-version = "0.1.0a4"
+version = "0.1.0a5"
 description = "Project-owned model routing with isolated provider access and durable cost admission"
 readme = "README.md"
 license = "MIT"
@@ -19,7 +19,7 @@ dependencies = ["httpx>=0.28.1,<1", "pydantic>=2.12.3,<3"]
 [project.optional-dependencies]
 service = [
   "litellm==1.109.0",
-  "filelock>=4.2.1,<5",
+  "filelock>=4.3.0,<5",
   "fastapi>=0.136.3,<1",
   "uvicorn>=0.35,<1",
   "pyyaml>=6.0.3,<7",

@@ -7,7 +7,7 @@ import subprocess
 import urllib.request
 from pathlib import Path
 
-VERSION = "0.1.0a4"
+VERSION = "0.1.0a5"
 root = Path(__file__).resolve().parent
 manifest = json.loads((root.parents[1] / "release" / f"{VERSION}.json").read_text())
 docker_arch = subprocess.check_output(

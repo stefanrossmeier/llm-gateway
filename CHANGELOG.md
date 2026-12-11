@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0a5
+
+- Fix glibc CVE-2026-136270 (High, CVSS 7.8): pin `libc6` and `libc-bin` to
+  `2.41-12+deb13u6` and assert the security floor at build time.
+- Persist request rejection reasons in ledger schema v4 (`feat(ledger): persist
+  why a request failed`).
+
 ## 0.1.0a4
 
 - Resolve model alias and provider definitions from explicit local files; ship
