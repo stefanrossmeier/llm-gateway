@@ -4,7 +4,7 @@
   "reviewed_by": "Stefan Rossmeier: owner-approved restricted-profile dispositions for CVE-2026-146837, CVE-2026-146838, CVE-2026-148636, CVE-2026-145576, CVE-2026-145112 and CVE-2026-145577 at release 0.1.0a5",
   "reviewed_at": "2026-12-12T06:34:17Z",
   "expires_at": "2026-12-25T06:34:17Z",
-  "candidate_source_commit": "eaf1a30c46834864bc63d63ebaab3a079e973072",
+  "candidate_source_commit": "57d46fccf8fcfa482efeb013e7ccc61d2ef21140",
   "scanner_version": "0.121.3",
   "scanner_policy_sha256": "e43efdc967ef749a229fb21574c143a0d6e1747b23b670f8ac2e2151d87a02d6",
   "distro": {

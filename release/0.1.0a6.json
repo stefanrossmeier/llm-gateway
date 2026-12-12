@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "stefanrossmeier/llm-gateway",
   "tag": "v0.1.0a6",
-  "source_commit": "eaf1a30c46834864bc63d63ebaab3a079e973072",
+  "source_commit": "57d46fccf8fcfa482efeb013e7ccc61d2ef21140",
   "authored_source_sha256": "5519b8feb9ae83b9220eb9c605507a2eb3f8d6889159691d5adafcd0eb8a50da",
   "platforms": {
     "arm64": {
@@ -36,7 +36,7 @@
       "size": 1148583
     },
     "container-candidate-assessment-2026-12-12.json": {
-      "sha256": "584f74bdd21b4b1a24803f8b3e373c410b3589abb5f3f1618394da10a187d1a0",
+      "sha256": "8391d4bb4c5a6ff3531c4b8dff01a0ddba93a235c65d7f31381c50792921f3d6",
       "size": 78314
     },
     "coverage-summary.json": {
@@ -88,7 +88,7 @@
       "size": 237042
     },
     "provenance.json": {
-      "sha256": "e85ad8d338f0cca49d7e2054dee00a669602ee7d6a90256586ed89b9fb68ef6c",
+      "sha256": "f1409b637d70dcf3592d8a19352b0a4c5536ba26a7ce4bcdc323783276c59ca4",
       "size": 773
     }
   }
