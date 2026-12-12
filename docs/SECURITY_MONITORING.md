@@ -1,8 +1,13 @@
 # Immutable release monitoring policy
 
-The daily/manual released job still downloads and verifies both exact 0.1.0a4
-archives and their profiles from the trusted immutable release manifest, checks
-out the exact released source, and verifies its commit and authored-source digest.
+The daily/manual released job selects the most recently published immutable
+release, including prereleases. A release event selects that event's tag. The
+selected tag must have a committed manifest; missing or mismatched manifests
+fail instead of falling back to an older release. Monitoring downloads and
+verifies both exact archives and their profiles, checks out the manifest's
+source commit, and verifies its authored-source digest. The assessment comes
+from the hash-verified assets of that same release, avoiding cross-version
+assessment/profile mismatches.
 No asset is rebuilt, overwritten or republished by monitoring.
 
 As selected by the operator on 2026-12-05, the image gate blocks fixable
@@ -23,8 +28,11 @@ Medium severity, not a workflow syntax error. GitHub advisory ranges and PyPI/OS
 can differ in timing; exact-lock advisory checks remain enabled and independently
 fail when those sources report findings. This change does not label filelock
 unaffected or add advisory waivers. A new High/Critical fixable finding still fails.
-The original release assessment expires on 2026-12-08; expiry remains a required
-review event, not an automatically extended approval.
+Each release assessment retains its own expiry. Expiry remains a required
+review event, not an automatically extended approval. Historical supplemental
+reviews are not applied to a different release. Available supported security
+updates should be installed in a new reviewed release even when an existing
+restricted-profile disposition can make the monitoring gate pass.
 
 ## Scanner resource isolation
 

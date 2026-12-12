@@ -11,8 +11,11 @@
    or call a restricted-profile disposition a generally clean scan.
 5. Run publication checks over source/history/artifacts. Exclude secrets, private
    application details, infrastructure inventory and private development records.
-6. Create a versioned immutable release with artifact hashes, source identity,
-   dependency graph and provenance. Never replace existing immutable assets.
+6. Create a **draft** release with artifact hashes, source identity, dependency
+   graph and provenance. Upload all assets and the committed manifest, download
+   and verify them while still a draft, then publish once. Never replace existing
+   immutable assets. A deleted immutable release permanently consumes its tag
+   name; recover by cutting a new version while retaining release immutability.
 7. Verify the published bytes and private security-reporting route. Consumers pin
    that reviewed release identity and preserve their own state/configuration.
 

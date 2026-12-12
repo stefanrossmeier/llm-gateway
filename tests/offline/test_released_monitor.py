@@ -79,7 +79,10 @@ def workspace(tmp_path, evidence, monkeypatch):
     manifest.parent.mkdir()
     manifest.write_text(json.dumps(data))
     output = tmp_path / "outputs"
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
     monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    monkeypatch.setenv("RELEASE_MANIFEST", "release/0.1.0a4.json")
+    monkeypatch.setenv("RELEASE_ASSESSMENT", "container-candidate-assessment-2026-11-25.json")
     tools = {"scripts/check_release_assets.py": module, "scripts/check_image_advisories.py": gate}
     monkeypatch.setattr(runpy, "run_path", lambda path: tools[str(path)])
     monkeypatch.chdir(current)
@@ -92,8 +95,6 @@ def test_manifest_output_and_source_verification_ignore_main_drift(workspace):
     (current / "src/llm_gateway").mkdir(parents=True)
     (current / "src/llm_gateway/__init__.py").write_text("new main implementation")
     assert gate["source_digest"](current) != data["authored_source_sha256"]
-    exec(script("Read trusted immutable release source identity"), {})
-    assert output.read_text() == f"commit={data['source_commit']}\n"
     exec(script("Verify released commit and authored source identity before review"), {})
     checkout = next(s for s in steps() if s.get("name", "").startswith("Check out exact"))
     assert re.fullmatch(r"actions/checkout@[a-f0-9]{40}", checkout["uses"])
@@ -113,7 +114,8 @@ def test_untrusted_or_mismatched_source_fails_before_target_execution(workspace,
         data["source_commit"] = "main\nmalicious_output=true"
         manifest.write_text(json.dumps(data))
         with pytest.raises(ValueError):
-            exec(script("Read trusted immutable release source identity"), {})
+            release_fixture_module = runpy.run_path("scripts/check_release_assets.py")
+            release_fixture_module["manifest"](manifest)
         assert not output.exists()
         return
     if bad == "wrong_commit":
@@ -153,27 +155,8 @@ def test_current_gate_checks_both_archives_against_release_source_and_rejects_ne
         if failure_mode == "new_finding":
             scan["matches"][0]["vulnerability"]["id"] = "UNREVIEWED-NEW"
         scans[f"released-{arch}-advisories.json"] = scan
-    review = current / "docs/evidence/container-candidate-assessment-2026-11-25.json"
-    review.parent.mkdir(parents=True)
+    review = assets / "container-candidate-assessment-2026-11-25.json"
     review.write_text(json.dumps(approval))
-    supplement = current / "docs/evidence/released-supplement-2026-11-30.json"
-    rationale = supplement.with_suffix(".md")
-    rationale.write_text("Synthetic empty supplement; base review remains mandatory")
-    supplement.write_text(
-        json.dumps(
-            {
-                "schema_version": 1,
-                "release_applicability_approved": True,
-                "reviewed_by": "synthetic offline fixture",
-                "reviewed_at": NOW.isoformat(),
-                "expires_at": approval["expires_at"],
-                "base_assessment_sha256": gate["digest"](approval),
-                "source_assessment": rationale.name,
-                "source_assessment_sha256": hashlib.sha256(rationale.read_bytes()).hexdigest(),
-                "findings": [],
-            }
-        )
-    )
     monkeypatch.setenv("RELEASE_ASSETS", str(assets))
     checked = []
     real = gate["check"]
@@ -181,9 +164,9 @@ def test_current_gate_checks_both_archives_against_release_source_and_rejects_ne
     def check(path, **kwargs):
         assert kwargs["root"] == source.resolve()
         assert kwargs["assessment"] == Path(
-            "docs/evidence/container-candidate-assessment-2026-11-25.json"
+            str(assets / "container-candidate-assessment-2026-11-25.json")
         )
-        assert kwargs["supplement"] == supplement.relative_to(current)
+        assert "supplement" not in kwargs
         checked.append(path.name)
         return real(path, **kwargs, now=NOW)  # Synthetic time belongs only to this offline fixture.
 

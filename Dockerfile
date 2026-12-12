@@ -17,7 +17,12 @@ LABEL org.opencontainers.image.source="https://github.com/stefanrossmeier/llm-ga
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --only-upgrade \
       libc6=2.41-12+deb13u6 libc-bin=2.41-12+deb13u6 \
+      libssl3t64=3.5.10-1~deb13u1 openssl=3.5.10-1~deb13u1 \
+      openssl-provider-legacy=3.5.10-1~deb13u1 \
+      passwd=1:4.17.4-2+deb13u1 login.defs=1:4.17.4-2+deb13u1 \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libc6)" ge '2.41-12+deb13u6' \
+    && test "$(dpkg-query -W -f='${Version}' libssl3t64)" = '3.5.10-1~deb13u1' \
+    && test "$(dpkg-query -W -f='${Version}' passwd)" = '1:4.17.4-2+deb13u1' \
     && rm -rf /var/lib/apt/lists/*
 COPY deploy/install_security_updates.sh /tmp/install-security-updates.sh
 RUN sh /tmp/install-security-updates.sh && rm /tmp/install-security-updates.sh
