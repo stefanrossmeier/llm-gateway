@@ -53,3 +53,16 @@ missing/unknown severity or collection errors fail closed. Lower-severity adviso
 remain in the report and summary. Known compromised versions, wheel integrity
 failures and unreviewed install hooks always block regardless of severity. The
 standalone audit defaults to the stricter `any` threshold unless explicitly set.
+
+## Verified runtime backports
+
+A vendor-version scan may continue to report a CVE after a source backport.
+`fixed_by_verified_backport` is separate from restricted-profile non-applicability.
+The current exceptions are limited to CVE-2026-124249 (cross-domain cookie
+deletion), CVE-2026-103995 (HTTP response framing) and CVE-2026-16052 (cookie
+attribute injection). Each assessment binds the corresponding installed module's
+SHA-256 and a successful exploit regression from the exact image profile.
+Missing or changed proof fails. The summary distinguishes verified backport
+matches from restricted-profile dispositions.
+The probe source, Dockerfile, image identity, assessment expiry and all normal
+source/profile checks remain mandatory. Raw scanner matches are retained.

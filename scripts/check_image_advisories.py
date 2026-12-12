@@ -273,6 +273,11 @@ def reviewed(data, assessment, profile, *, root, now, supplement=None, policy="a
     expected = assessment["profiles"][target["architecture"]]
     if any(profile[key] != expected[key] for key in PROFILE_KEYS):
         reject("runtime/native profile changed")
+    if (
+        "runtime_security" in expected
+        and profile.get("runtime_security") != expected["runtime_security"]
+    ):
+        reject("runtime security evidence changed")
     if profile["authored_source_sha256"] != source_digest(root):
         reject("authored source changed")
     if runtime_identity(target) != profile["image_runtime_identity_sha256"]:
@@ -296,6 +301,8 @@ def reviewed(data, assessment, profile, *, root, now, supplement=None, policy="a
         "deploy/install_security_updates.sh",
         "scripts/probe_native_profile.py",
     }
+    if "runtime_security" in expected:
+        required.add("scripts/check_runtime_security.py")
     if not required.issubset(approved_files):
         reject("build/deployment evidence missing")
     for relative, expected_hash in approved_files.items():
@@ -309,10 +316,31 @@ def reviewed(data, assessment, profile, *, root, now, supplement=None, policy="a
     for finding in assessment["findings"]:
         document = "docs/evidence/" + finding["source_assessment"]
         if (
-            finding["disposition"] != "not_affected_restricted_profile"
+            finding["disposition"]
+            not in {"not_affected_restricted_profile", "fixed_by_verified_backport"}
             or document not in approved_files
         ):
             reject("finding has no scoped disposition")
+        if finding["disposition"] == "fixed_by_verified_backport":
+            proof = finding.get("backport", {})
+            security = profile.get("runtime_security", {})
+            fields = {
+                "CVE-2026-124249": ("cookiejar_sha256", "cookie_policy_regression_passed"),
+                "CVE-2026-103995": ("http_client_sha256", "http_framing_regression_passed"),
+                "CVE-2026-16052": ("http_cookies_sha256", "cookie_attributes_regression_passed"),
+            }.get(finding["id"], ("", ""))
+            file_hash = proof.get(fields[0])
+            if (
+                not fields[0]
+                or "runtime_security" not in expected
+                or not isinstance(file_hash, str)
+                or len(file_hash) != 64
+                or any(char not in "0123456789abcdef" for char in file_hash)
+                or file_hash != security.get(fields[0])
+                or security.get(fields[1]) is not True
+                or "scripts/check_runtime_security.py" not in approved_files
+            ):
+                reject("backport proof missing or mismatched")
         if finding["id"] not in (root / document).read_text():
             reject("finding source rationale missing")
         for component in finding["components"]:
@@ -376,20 +404,27 @@ def check(
         now = now or datetime.now(UTC)
         validate_scan(data, now)
         if assessment is not None:
+            approval = read_json(assessment)
             dispositioned = reviewed(
                 data,
-                read_json(assessment),
+                approval,
                 read_json(profile),
                 root=root,
                 now=now,
                 supplement=supplement,
                 policy=policy,
             )
+            backport_ids = {
+                finding["id"]
+                for finding in approval["findings"]
+                if finding["disposition"] == "fixed_by_verified_backport"
+            }
+            backported = sum(m["vulnerability"]["id"] in backport_ids for m in matches)
             if policy == "fixable":
                 result = {
                     "policy": policy,
                     "raw_matching_advisories": len(matches),
-                    "restricted_profile_dispositions_verified": dispositioned,
+                    "restricted_profile_dispositions_verified": dispositioned - backported,
                     "fixable_high_critical_dispositioned": len(policy_matches(data, policy)),
                     "unfixed_high_critical": sum(
                         m["vulnerability"]["severity"] in {"High", "Critical"}
@@ -399,17 +434,18 @@ def check(
                     ),
                     "general_clean_scan_claim": False,
                 }
+                if backported:
+                    result["verified_backport_matches"] = backported
                 print(json.dumps(result))
                 return result
-            print(
-                json.dumps(
-                    {
-                        "raw_matching_advisories": len(matches),
-                        "restricted_profile_dispositions_verified": len(matches),
-                        "general_clean_scan_claim": False,
-                    }
-                )
-            )
+            result = {
+                "raw_matching_advisories": len(matches),
+                "restricted_profile_dispositions_verified": dispositioned - backported,
+                "general_clean_scan_claim": False,
+            }
+            if backported:
+                result["verified_backport_matches"] = backported
+            print(json.dumps(result))
         elif policy_matches(data, policy):
             safe = sorted(
                 {

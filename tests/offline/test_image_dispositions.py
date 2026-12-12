@@ -292,6 +292,68 @@ def test_exact_review_passes_without_claiming_general_clean_scan(evidence, tmp_p
 
 @pytest.mark.parametrize(
     "bad",
+    [None, "missing_proof", "wrong_hash", "empty_hash", "missing_regression", "unbound_profile"],
+)
+@pytest.mark.parametrize(
+    "advisory,hash_field,regression_field",
+    [
+        ("CVE-2026-124249", "cookiejar_sha256", "cookie_policy_regression_passed"),
+        ("CVE-2026-103995", "http_client_sha256", "http_framing_regression_passed"),
+        ("CVE-2026-16052", "http_cookies_sha256", "cookie_attributes_regression_passed"),
+    ],
+)
+def test_backport_requires_exact_hash_and_bound_runtime_regression(
+    evidence, tmp_path, bad, advisory, hash_field, regression_field
+):
+    _, root, scan, approval, profile = evidence
+    scan["matches"][0]["vulnerability"]["id"] = advisory
+    finding = approval["findings"][0]
+    finding.update(id=advisory, disposition="fixed_by_verified_backport")
+    proof_hash = "a" * 64
+    finding["backport"] = {hash_field: proof_hash}
+    profile["runtime_security"] = {
+        hash_field: proof_hash,
+        regression_field: True,
+    }
+    approval["profiles"]["arm64"] = copy.deepcopy(profile)
+    for relative, content in (
+        ("docs/evidence/synthetic.md", advisory + " exact backport rationale"),
+        ("scripts/check_runtime_security.py", "synthetic runtime probe source"),
+    ):
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+        approval["reviewed_files"][relative] = hashlib.sha256(path.read_bytes()).hexdigest()
+    if bad == "missing_proof":
+        finding.pop("backport")
+    elif bad == "wrong_hash":
+        finding["backport"][hash_field] = "b" * 64
+    elif bad == "empty_hash":
+        finding["backport"][hash_field] = None
+        profile["runtime_security"][hash_field] = None
+        approval["profiles"]["arm64"] = copy.deepcopy(profile)
+    elif bad == "missing_regression":
+        profile["runtime_security"][regression_field] = False
+        approval["profiles"]["arm64"] = copy.deepcopy(profile)
+    elif bad == "unbound_profile":
+        approval["profiles"]["arm64"].pop("runtime_security")
+    if bad is None:
+        execute(evidence, tmp_path)
+    else:
+        with pytest.raises(SystemExit, match="backport proof"):
+            execute(evidence, tmp_path)
+
+
+def test_additional_runtime_security_fields_cannot_drift(evidence, tmp_path):
+    _, _, _, approval, profile = evidence
+    approval["profiles"]["arm64"]["runtime_security"] = {"removed_packages": ["synthetic"]}
+    profile["runtime_security"] = {"removed_packages": []}
+    with pytest.raises(SystemExit, match="runtime security evidence changed"):
+        execute(evidence, tmp_path)
+
+
+@pytest.mark.parametrize(
+    "bad",
     [
         "unapproved",
         "expired",

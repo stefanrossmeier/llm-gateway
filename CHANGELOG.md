@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.0a8 — 2026-12-12
+
+- Remove unused login/PAM, Perl, mount, terminal and package-management runtime
+  packages while retaining required Python/SDK native libraries and package metadata.
+- Backport CPython's exact 3.12 fixes for cross-domain cookie deletion,
+  malformed HTTP response framing and cookie-attribute injection. Each module
+  is pinned by source commit/SHA-256 and checked with an image-level regression.
+- Bind the backport and package-removal proof into both exact native profiles;
+  distinguish a verified patch from a restricted-profile applicability disposition.
+
 ## 0.1.0a7 — 2026-12-12
 
 - Install the available Debian OpenSSL and shadow security updates instead of
