@@ -1,29 +1,39 @@
 {
-  "version": "0.1.0a7",
-  "source_commit": "7e241b5b99225cf5b2724776e856b85074c93977",
-  "authored_source_sha256": "430b8658eec86b497360024cc4828f6627596b27071f9b33e6dfec75e5330b3f",
-  "created_at": "2026-12-12T07:40:27.226934+00:00",
+  "version": "0.1.0a8",
+  "source_commit": "100778d756c3cf74ed3fae420716c1db2e884b17",
+  "authored_source_sha256": "611b1eee519cc355e7554861a69db9f6bc6801e7ca6921de0e937a0dea789d13",
+  "created_at": "2026-12-12T08:52:24.423435+00:00",
   "platforms": {
     "arm64": {
-      "raw_matches": 187,
-      "distinct_advisories": 90
+      "raw_matches": 111,
+      "distinct_advisories": 79,
+      "restricted_profile_matches": 108,
+      "verified_backport_matches": 3,
+      "unfixed_high_component_matches": 22
     },
     "amd64": {
-      "raw_matches": 187,
-      "distinct_advisories": 90
+      "raw_matches": 111,
+      "distinct_advisories": 79,
+      "restricted_profile_matches": 108,
+      "verified_backport_matches": 3,
+      "unfixed_high_component_matches": 22
     }
   },
   "verification": {
-    "offline_tests": 1263,
+    "local_offline_tests": 1270,
+    "final_targeted_security_monitor_schema_tests": 100,
     "live_tests_deselected": 4,
-    "branch_coverage_gate": "passed",
+    "branch_coverage_gate": "passed: 51 modules, zero exclusions",
     "native_mocked_adapter_calls_per_architecture": 8,
+    "upstream_exploit_regressions_per_architecture": 3,
+    "removed_runtime_packages": 20,
     "paid_inference_performed": false,
     "telegram_delivery_performed": false
   },
   "security_scope": [
-    "41 component matches removed by available Debian OpenSSL/shadow fixes; 187 raw matches / 90 advisories remain per architecture.",
-    "58 unfixed High component matches remain; 14 matches have fixes listed in newer Python branches outside supported 3.11/3.12.",
-    "Remaining exact component/profile dispositions manually reviewed; no clean-image claim."
+    "76 raw component matches physically removed, including 36 High matches.",
+    "Three version-based Python matches remain raw but are fixed by exact upstream 3.12 source backports with bound hashes and behavioral proofs.",
+    "22 unfixed High component matches remain under the reviewed restricted profile; no clean-image claim.",
+    "Original expiry retained: 2026-12-25T06:34:17Z"
   ]
 }
