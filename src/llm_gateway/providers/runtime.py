@@ -291,9 +291,9 @@ class ProviderRuntime:
                 )
             except (ValueError, TypeError):
                 raise ProviderFailure("provider_request_invalid", dispatched=False) from None
-            if size > min(
-                prepared.byte_limit, prepared.wire_byte_limit, prepared.input_token_bound
-            ):
+            # The transformed body cannot be tokenized cheaply here; its byte limits remain
+            # the hard bound, while input_token_bound is checked during preparation/reservation.
+            if size > min(prepared.byte_limit, prepared.wire_byte_limit):
                 raise ProviderFailure("transformed_bound_exceeded", dispatched=False)
             if not isinstance(transformed, dict):
                 raise ProviderFailure("provider_request_invalid", dispatched=False)

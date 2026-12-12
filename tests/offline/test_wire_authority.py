@@ -2,6 +2,7 @@
 
 import copy
 import json
+from dataclasses import replace
 
 import httpx
 import pytest
@@ -160,6 +161,50 @@ def test_opaque_sdk_second_request_is_denied_but_first_cost_evidence_survives(mo
         runtime.invoke(prepared, provider)
     assert error.value.code == "opaque_retry_denied" and error.value.dispatched
     assert len(calls) == 1 and error.value.evidence.measured_usd is not None
+
+
+def test_guard_accepts_body_larger_than_input_token_bound_when_within_byte_limits(monkeypatch):
+    runtime, prepared, provider, calls = setup_boundary(
+        monkeypatch,
+        lambda body, _: (
+            "POST",
+            "https://openrouter.ai/api/v1/chat/completions",
+            {"Authorization": "Bearer synthetic-secret"},
+            None,
+        ),
+    )
+    body = prepared.body
+    body.update(body.pop("extra_body"))
+    size = len(json.dumps(body, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode())
+    assert size <= min(prepared.byte_limit, prepared.wire_byte_limit)
+    assert size > 1
+
+    runtime.invoke(replace(prepared, input_token_bound=1), provider)
+
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("limit_name", ["byte_limit", "wire_byte_limit"])
+def test_guard_refuses_body_over_each_byte_limit(monkeypatch, limit_name):
+    runtime, prepared, provider, calls = setup_boundary(
+        monkeypatch,
+        lambda body, _: (
+            "POST",
+            "https://openrouter.ai/api/v1/chat/completions",
+            {"Authorization": "Bearer synthetic-secret"},
+            None,
+        ),
+    )
+    body = prepared.body
+    body.update(body.pop("extra_body"))
+    size = len(json.dumps(body, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode())
+    assert size > 1
+    limited = replace(prepared, **{limit_name: size - 1})
+
+    with pytest.raises(ProviderFailure, match="transformed_bound_exceeded") as error:
+        runtime.invoke(limited, provider)
+
+    assert not error.value.dispatched and calls == []
 
 
 def test_only_openai_chat_can_use_its_completion_token_alias():
