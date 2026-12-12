@@ -24,6 +24,10 @@ RUN apt-get update \
     && test "$(dpkg-query -W -f='${Version}' libssl3t64)" = '3.5.10-1~deb13u1' \
     && test "$(dpkg-query -W -f='${Version}' passwd)" = '1:4.17.4-2+deb13u1' \
     && rm -rf /var/lib/apt/lists/*
+# CPython's exact 3.12 backport of CVE-2026-124249; checksum fails closed.
+ADD --checksum=sha256:59776649d6074a9bf6512e25b601f7318c0eeb43f14393e161fa1c401953b3a1 --chmod=0644 https://raw.githubusercontent.com/python/cpython/c43d8adf46d7a73d9d8d4a671aa8d3f15467aca4/Lib/http/cookiejar.py /usr/local/lib/python3.12/http/cookiejar.py
+ADD --checksum=sha256:49c6ad24d743d0c4b4535a639b96bea18310ee23e0f3f38bf24f3b28903525d0 --chmod=0644 https://raw.githubusercontent.com/python/cpython/2b773edee99fcaa951b837e2dd75ddcd965b415f/Lib/http/client.py /usr/local/lib/python3.12/http/client.py
+ADD --checksum=sha256:ff4d9abd4fe9a01e74617547a9363d0f74e9d96cb0033a0e5eec30626ef387a5 --chmod=0644 https://raw.githubusercontent.com/python/cpython/f35432b25446370486b9c058eee1f5762f02373c/Lib/http/cookies.py /usr/local/lib/python3.12/http/cookies.py
 COPY deploy/install_security_updates.sh /tmp/install-security-updates.sh
 RUN sh /tmp/install-security-updates.sh && rm /tmp/install-security-updates.sh
 RUN rm -rf /usr/local/lib/python3.12/site-packages/pip \
@@ -34,6 +38,16 @@ RUN rm -rf /usr/local/lib/python3.12/site-packages/pip \
     && mkdir /state /config /run/gateway \
     && chown gateway:gateway /state /run/gateway \
     && chmod 700 /state /run/gateway
+# No runtime package installation, login, PAM, Perl, mount or terminal utilities.
+# Retain shared libraries needed by Python/locked wheels; never autoremove them.
+# These Debian-essential tools are removed only inside this immutable image.
+RUN DEBIAN_FRONTEND=noninteractive apt-get purge -y --allow-remove-essential \
+      util-linux mount login passwd login.defs \
+      libpam-modules libpam-modules-bin libpam-runtime libpam0g \
+      libblkid1 libmount1 liblastlog2-2 libsmartcols1 \
+      bsdutils ncurses-bin \
+    && DEBIAN_FRONTEND=noninteractive apt-get purge -y --allow-remove-essential \
+      apt libapt-pkg7.0 libudev1 perl-base
 COPY --from=build /app/.venv /app/.venv
 COPY LICENSE /app/LICENSE
 ENV PATH=/app/.venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \

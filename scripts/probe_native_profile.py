@@ -79,6 +79,7 @@ print("NATIVE_PROFILE " + json.dumps({
     "openssl_version": ssl.OPENSSL_VERSION,
     "tls_cipher_names": sorted(
         cipher["name"] for cipher in ssl.create_default_context().get_ciphers()),
+    "runtime_security": runtime_security(),
     "effective_uid": os.geteuid(),
     "effective_capabilities": status["CapEff"].strip(),
     "no_new_privileges": status["NoNewPrivs"].strip() == "1",
@@ -131,7 +132,14 @@ def main():
         }:
             node.decorator_list = []
             selected.append(node)
-    script = ast.unparse(ast.Module(body=selected, type_ignores=[])) + "\n" + PROBE
+    security_probe = (ROOT / "scripts/check_runtime_security.py").read_text()
+    script = (
+        ast.unparse(ast.Module(body=selected, type_ignores=[]))
+        + "\n"
+        + security_probe
+        + "\n"
+        + PROBE
+    )
     name = "gateway-native-" + uuid.uuid4().hex[:12]
     try:
         result = subprocess.run(

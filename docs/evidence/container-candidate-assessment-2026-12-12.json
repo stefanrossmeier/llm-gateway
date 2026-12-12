@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "release_applicability_approved": true,
-  "reviewed_by": "Codex: manual owner-requested remediation review; existing restricted-profile rationale rechecked against both exact a7 images and unchanged application paths",
-  "reviewed_at": "2026-12-12T07:40:27.161159+00:00",
+  "reviewed_by": "Codex: owner-requested runtime remediation; package removals verified, three exact upstream 3.12 backports reproduced and tested on both architectures; remaining scoped paths rechecked",
+  "reviewed_at": "2026-12-12T08:52:24.362117+00:00",
   "expires_at": "2026-12-25T06:34:17Z",
-  "candidate_source_commit": "7e241b5b99225cf5b2724776e856b85074c93977",
+  "candidate_source_commit": "100778d756c3cf74ed3fae420716c1db2e884b17",
   "scanner_version": "0.121.3",
   "scanner_policy_sha256": "e43efdc967ef749a229fb21574c143a0d6e1747b23b670f8ac2e2151d87a02d6",
   "distro": {
@@ -42,7 +42,7 @@
           ]
         }
       ],
-      "authored_source_sha256": "430b8658eec86b497360024cc4828f6627596b27071f9b33e6dfec75e5330b3f",
+      "authored_source_sha256": "611b1eee519cc355e7554861a69db9f6bc6801e7ca6921de0e937a0dea789d13",
       "authored_source_files": 53,
       "architecture": "x86_64",
       "python_version": "3.12.16",
@@ -66,13 +66,112 @@
         "TLS_AES_256_GCM_SHA384",
         "TLS_CHACHA20_POLY1305_SHA256"
       ],
+      "runtime_security": {
+        "cookiejar_sha256": "59776649d6074a9bf6512e25b601f7318c0eeb43f14393e161fa1c401953b3a1",
+        "http_client_sha256": "49c6ad24d743d0c4b4535a639b96bea18310ee23e0f3f38bf24f3b28903525d0",
+        "http_cookies_sha256": "ff4d9abd4fe9a01e74617547a9363d0f74e9d96cb0033a0e5eec30626ef387a5",
+        "cookie_policy_regression_passed": true,
+        "http_framing_regression_passed": true,
+        "cookie_attributes_regression_passed": true,
+        "removed_packages": [
+          "adduser",
+          "apt",
+          "bsdutils",
+          "libapt-pkg7.0",
+          "libblkid1",
+          "liblastlog2-2",
+          "libmount1",
+          "libpam-modules",
+          "libpam-modules-bin",
+          "libpam-runtime",
+          "libpam0g",
+          "libsmartcols1",
+          "libudev1",
+          "login",
+          "login.defs",
+          "mount",
+          "ncurses-bin",
+          "passwd",
+          "perl-base",
+          "util-linux"
+        ],
+        "installed_packages": {
+          "base-files": "13.8+deb13u7",
+          "base-passwd": "3.6.7",
+          "bash": "5.2.37-2+b10",
+          "ca-certificates": "20250419+deb13u1",
+          "coreutils": "9.7-3",
+          "dash": "0.5.12-12",
+          "debconf": "1.5.91",
+          "debian-archive-keyring": "2025.1",
+          "debianutils": "5.23.2",
+          "diffutils": "1:3.10-4",
+          "dpkg": "1.22.22",
+          "findutils": "4.10.0-3",
+          "gcc-14-base": "14.2.0-19",
+          "grep": "3.11-4",
+          "gzip": "1.13-1+deb13u1",
+          "hostname": "3.25",
+          "init-system-helpers": "1.69~deb13u1",
+          "libacl1": "2.3.2-2+b1",
+          "libattr1": "1:2.5.2-3",
+          "libaudit-common": "1:4.0.2-2+deb13u1",
+          "libaudit1": "1:4.0.2-2+deb13u1",
+          "libbsd0": "0.12.2-2",
+          "libbz2-1.0": "1.0.8-6",
+          "libc-bin": "2.41-12+deb13u6",
+          "libc6": "2.41-12+deb13u6",
+          "libcap-ng0": "0.8.5-4+b1",
+          "libcap2": "1:2.75-10+deb13u1+b3",
+          "libcrypt1": "1:4.4.38-1",
+          "libdb5.3t64": "5.3.28+dfsg2-9",
+          "libdebconfclient0": "0.280",
+          "libffi8": "3.4.8-2",
+          "libgcc-s1": "14.2.0-19",
+          "libgdbm6t64": "1.24-2",
+          "libgmp10": "2:6.3.0+dfsg-3",
+          "libhogweed6t64": "3.10.1-1",
+          "liblz4-1": "1.10.0-4",
+          "liblzma5": "5.8.1-1+deb13u2",
+          "libmd0": "1.1.0-2+b1",
+          "libncursesw6": "6.5+20250216-2",
+          "libnettle8t64": "3.10.1-1",
+          "libpcre2-8-0": "10.46-1~deb13u3",
+          "libreadline8t64": "8.2-6",
+          "libseccomp2": "2.6.0-2",
+          "libselinux1": "3.8.1-1",
+          "libsemanage-common": "3.8.1-1",
+          "libsemanage2": "3.8.1-1",
+          "libsepol2": "3.8.1-1",
+          "libsqlite3-0": "3.46.1-7+deb13u2",
+          "libssl3t64": "3.5.10-1~deb13u1",
+          "libstdc++6": "14.2.0-19",
+          "libsystemd0": "257.13-1~deb13u1",
+          "libtinfo6": "6.5+20250216-2",
+          "libuuid1": "2.41.5-0+deb13u1",
+          "libxxhash0": "0.8.3-2",
+          "libzstd1": "1.5.7+dfsg-1+deb13u1",
+          "mawk": "1.3.4.20250131-1",
+          "ncurses-base": "6.5+20250216-2",
+          "netbase": "6.5",
+          "openssl": "3.5.10-1~deb13u1",
+          "openssl-provider-legacy": "3.5.10-1~deb13u1",
+          "readline-common": "8.2-6",
+          "sed": "4.9-2+deb13u1",
+          "sqv": "1.3.0-3+b2",
+          "sysvinit-utils": "3.14-4",
+          "tar": "1.35+dfsg-3.1",
+          "tzdata": "2026f-0+deb13u1",
+          "zlib1g": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+        }
+      },
       "effective_uid": 10001,
       "effective_capabilities": "0000000000000000",
       "no_new_privileges": true,
       "read_only_root": true,
-      "resolved_container_image": "sha256:274bfeb2d33c082bedc7ddd6e42458b636cde2ff8571fb3f57cd5f08ea7c9aaa",
-      "platform_manifest_digest": "sha256:3c02928ecd80655dcc6e951ed36daa76e0a42fca2e90f2eec19d9237250b9075",
-      "image_runtime_identity_sha256": "1f6d3ee622b89bb7eada23362ca320c7ae4c77fd83f5537521e53bf222eba157",
+      "resolved_container_image": "sha256:f10f17e6d676c6f9a3216c7586775fe23ee93f6c89f8241f8f599daf66d20a12",
+      "platform_manifest_digest": "sha256:355ac523a16f4ec9da340e782372677c73267cee5c4a881ed09e47b73a309dd0",
+      "image_runtime_identity_sha256": "905811d6bd6a51f6521f6b8444df1078f20b0a144c32db3ca55558612f2841a8",
       "inference_performed": false,
       "source_fixture_sha256": "25ad41ec762a2aa2f87519ba707f051eb7dc33b0bf0fee4275b508b70f0c462d",
       "applicability_approved": true
@@ -106,7 +205,7 @@
           ]
         }
       ],
-      "authored_source_sha256": "430b8658eec86b497360024cc4828f6627596b27071f9b33e6dfec75e5330b3f",
+      "authored_source_sha256": "611b1eee519cc355e7554861a69db9f6bc6801e7ca6921de0e937a0dea789d13",
       "authored_source_files": 53,
       "architecture": "aarch64",
       "python_version": "3.12.16",
@@ -130,13 +229,112 @@
         "TLS_AES_256_GCM_SHA384",
         "TLS_CHACHA20_POLY1305_SHA256"
       ],
+      "runtime_security": {
+        "cookiejar_sha256": "59776649d6074a9bf6512e25b601f7318c0eeb43f14393e161fa1c401953b3a1",
+        "http_client_sha256": "49c6ad24d743d0c4b4535a639b96bea18310ee23e0f3f38bf24f3b28903525d0",
+        "http_cookies_sha256": "ff4d9abd4fe9a01e74617547a9363d0f74e9d96cb0033a0e5eec30626ef387a5",
+        "cookie_policy_regression_passed": true,
+        "http_framing_regression_passed": true,
+        "cookie_attributes_regression_passed": true,
+        "removed_packages": [
+          "adduser",
+          "apt",
+          "bsdutils",
+          "libapt-pkg7.0",
+          "libblkid1",
+          "liblastlog2-2",
+          "libmount1",
+          "libpam-modules",
+          "libpam-modules-bin",
+          "libpam-runtime",
+          "libpam0g",
+          "libsmartcols1",
+          "libudev1",
+          "login",
+          "login.defs",
+          "mount",
+          "ncurses-bin",
+          "passwd",
+          "perl-base",
+          "util-linux"
+        ],
+        "installed_packages": {
+          "base-files": "13.8+deb13u7",
+          "base-passwd": "3.6.7",
+          "bash": "5.2.37-2+b10",
+          "ca-certificates": "20250419+deb13u1",
+          "coreutils": "9.7-3",
+          "dash": "0.5.12-12",
+          "debconf": "1.5.91",
+          "debian-archive-keyring": "2025.1",
+          "debianutils": "5.23.2",
+          "diffutils": "1:3.10-4",
+          "dpkg": "1.22.22",
+          "findutils": "4.10.0-3",
+          "gcc-14-base": "14.2.0-19",
+          "grep": "3.11-4+b1",
+          "gzip": "1.13-1+deb13u1",
+          "hostname": "3.25",
+          "init-system-helpers": "1.69~deb13u1",
+          "libacl1": "2.3.2-2+b1",
+          "libattr1": "1:2.5.2-3",
+          "libaudit-common": "1:4.0.2-2+deb13u1",
+          "libaudit1": "1:4.0.2-2+deb13u1",
+          "libbsd0": "0.12.2-2",
+          "libbz2-1.0": "1.0.8-6",
+          "libc-bin": "2.41-12+deb13u6",
+          "libc6": "2.41-12+deb13u6",
+          "libcap-ng0": "0.8.5-4+b1",
+          "libcap2": "1:2.75-10+deb13u1+b3",
+          "libcrypt1": "1:4.4.38-1",
+          "libdb5.3t64": "5.3.28+dfsg2-9",
+          "libdebconfclient0": "0.280",
+          "libffi8": "3.4.8-2",
+          "libgcc-s1": "14.2.0-19",
+          "libgdbm6t64": "1.24-2",
+          "libgmp10": "2:6.3.0+dfsg-3",
+          "libhogweed6t64": "3.10.1-1",
+          "liblz4-1": "1.10.0-4",
+          "liblzma5": "5.8.1-1+deb13u2",
+          "libmd0": "1.1.0-2+b1",
+          "libncursesw6": "6.5+20250216-2",
+          "libnettle8t64": "3.10.1-1",
+          "libpcre2-8-0": "10.46-1~deb13u3",
+          "libreadline8t64": "8.2-6",
+          "libseccomp2": "2.6.0-2",
+          "libselinux1": "3.8.1-1",
+          "libsemanage-common": "3.8.1-1",
+          "libsemanage2": "3.8.1-1",
+          "libsepol2": "3.8.1-1",
+          "libsqlite3-0": "3.46.1-7+deb13u2",
+          "libssl3t64": "3.5.10-1~deb13u1",
+          "libstdc++6": "14.2.0-19",
+          "libsystemd0": "257.13-1~deb13u1",
+          "libtinfo6": "6.5+20250216-2",
+          "libuuid1": "2.41.5-0+deb13u1",
+          "libxxhash0": "0.8.3-2",
+          "libzstd1": "1.5.7+dfsg-1+deb13u1",
+          "mawk": "1.3.4.20250131-1",
+          "ncurses-base": "6.5+20250216-2",
+          "netbase": "6.5",
+          "openssl": "3.5.10-1~deb13u1",
+          "openssl-provider-legacy": "3.5.10-1~deb13u1",
+          "readline-common": "8.2-6",
+          "sed": "4.9-2+deb13u1",
+          "sqv": "1.3.0-3+b2",
+          "sysvinit-utils": "3.14-4",
+          "tar": "1.35+dfsg-3.1",
+          "tzdata": "2026f-0+deb13u1",
+          "zlib1g": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+        }
+      },
       "effective_uid": 10001,
       "effective_capabilities": "0000000000000000",
       "no_new_privileges": true,
       "read_only_root": true,
-      "resolved_container_image": "sha256:0b4fb520549a5d0bcacb02dbe3775a1daaf76d7467f21b81f36b5877aa22a522",
-      "platform_manifest_digest": "sha256:ef8f64bb926af30e93770e6aba4bdd35f86ff314cf4401a97b430f9776d716ab",
-      "image_runtime_identity_sha256": "4177a3b68afae38d20af122c238e977e1b2b4bac38ef4e345cb59aef109f6a3b",
+      "resolved_container_image": "sha256:f1ab9fb65e0d2aaa5e819451a4a50a41a93aeca6248d4ccb6125597c34c134fb",
+      "platform_manifest_digest": "sha256:e16e5e05f93bc9e77505358ffefa41e60e0620e3d3af3a0fa9861e79cc02b0ab",
+      "image_runtime_identity_sha256": "3c783a0d39f04c15aefb6cb59416908e8137afacd94a605dba5bc82b61602f7d",
       "inference_performed": false,
       "source_fixture_sha256": "25ad41ec762a2aa2f87519ba707f051eb7dc33b0bf0fee4275b508b70f0c462d",
       "applicability_approved": true
@@ -145,9 +343,9 @@
   "reviewed_files": {
     ".dockerignore": "d11fc9cf63bc19f1883eaa9c9387f7e8a5e267195c1cf22e977d6b8a0523f190",
     ".github/workflows/security.yml": "5fdb0c786072626dcfecd7892988f4aab1a1b30f1a2cea46d050fe376b3214e5",
-    "Dockerfile": "8e6e622f6bfb262e82c3d0b52e76030e46b58fefdb6e3ce77cb466bb9e2f25df",
+    "Dockerfile": "1e8dfb2a16f2b3c4928776f3ee7ecf66585f6cc7e9efe62b495a2e831acef9b3",
     "LICENSE": "56abc925eb23fef5d290185b5692f4431210a25df02e0eed68e141d86bac11f1",
-    "README.md": "e2cd893b7d3862ddd77c7b18593f0b127d5c90ba4d76053ab72738f3931caff1",
+    "README.md": "72497ec6a519811a81a6a46acb5186e2afdb7fd050ff391d2b9c079a4b0c044b",
     "deploy/compose.tcp.yaml": "e7ec782e35cf5c9eb94973a95c0cb84be04133927f056ffdee3c3e546236493e",
     "deploy/compose.yaml": "bb7283fdf0206de72daf8e50b374a582f2630a39e8f9f59e06a11615016d8349",
     "deploy/install_security_updates.sh": "7a9d9c5720359f66db9c4309da719a82b6ba4105e06a5fd29c921ad0dcd511e7",
@@ -178,22 +376,25 @@
     "examples/free-chat/gateway/models/kilo-auto-free.yaml": "bcdb867e4559d87eedc482c17ac1c713793f21a99d7cfcfe45df7df9742f48ba",
     "examples/free-chat/gateway/project.yaml": "443512d60de93e00d542d295c430809673b3d0f5f3b29d805504b86f12ec7c2a",
     "examples/free-chat/gateway/providers/kilo.yaml": "70f304d26cc4fcc70f12b220cb2d1b35d1992b46b86c0daf22680fa74b31c20b",
-    "examples/free-chat/prepare.py": "35c005367d9c39eea18228cc96f15d3b66d0ae2058018e801a547d4db3dedf86",
-    "pyproject.toml": "70ca14dec8c4d5ba7e32c6e7b79c0b55640be3eda2ba0d0c33261d2fd9a57db4",
-    "scripts/check_image_advisories.py": "4ce41e1ddacbad4bced60b04d9eb16ec9edb3c5d311b5346869a801d3cb5cca6",
+    "examples/free-chat/prepare.py": "763a873cd87a9f966217277c09e4ed91c11fa16e5cc190c77376b1125f2ffb9a",
+    "pyproject.toml": "1a8d59130248c4a8f698d7db2752e7bd44e2925b7e540a5adf2e0e1c8a12f0bc",
+    "scripts/check_image_advisories.py": "f9f8c2cb1edc65297013527700233eabe4d0b58748138bacecde9d32fdde1603",
     "scripts/check_release_assets.py": "662a64116776d099f09e770d6d875627a65e52f3d849406ad2b880a8a9a84c81",
-    "scripts/probe_native_profile.py": "f3a9c19ede358dbe57d9b4da5ed09b7165d4dc31610fe024ef5fb2f724b3306e",
+    "scripts/probe_native_profile.py": "14ece2e188bd0666de6c0173025c8ca21f063086a48cc6d29cb07aff8e56e36f",
     "src/llm_gateway/config/providers/openai.json": "6116ca323a61799a35e24aa8eebc7b4ca73824b1f05df1e08d682de04ea01581",
     "src/llm_gateway/config/providers/openrouter.json": "d92d751942358c649b2c2532a0dc3327ea8c2d8f01d6ad330cd96f0aa9bca97a",
     "tests/offline/test_provider_runtime.py": "25ad41ec762a2aa2f87519ba707f051eb7dc33b0bf0fee4275b508b70f0c462d",
-    "uv.lock": "9840bfcbf7dd32d4e3852215ba3b6d3ff93c9e4585eddbc5aacb515cda788df7",
+    "uv.lock": "af88ae545798a0efdb8712c5df1ea866e92d83e6f47a063d5edad2bd92848c96",
     "src/llm_gateway/providers/runtime.py": "ebd422460d13918ace2ee2108250e4972ec1678deacf4dc2ce491580e2ebd91d",
     "docs/evidence/SECURITY_REMEDIATION_2026-12-12.md": "13fd2634061ef12c8c78d8a7a1367b5ce27dac2d9d66252784a0697ae3ed065d",
     "scripts/select_monitored_release.py": "c41457262b032b3400ff4619106977078d54609806f948bc3c7855f097c948e1",
     "tests/offline/test_monitored_release_selection.py": "e16b44fec228e09b301421e6c3c68d1cfb202f618ace766a631a4a47241d787f",
     "tests/offline/test_released_monitor.py": "38b1ecb5287ec234237d6ca38b14c28f4db23defe4d94a668aa05cf9bc92b979",
     "docs/RELEASING.md": "b264af875f65e2115c361d63df41071467bfdeb7ba7f37278c6b41a90845de6d",
-    "docs/SECURITY_MONITORING.md": "aa1d1f477c0db51633b184a433c7a48c5353ed1a56bf430eb0922463194b92b9"
+    "docs/SECURITY_MONITORING.md": "47a4fecc7d887e4cc0e72bade5e7f15b8dcb0f375be016667dfb80221a1e6061",
+    "scripts/check_runtime_security.py": "c86943a25190547e5160751754f23fe17b61dae9cb04e7e11b047a2364d02943",
+    "docs/evidence/RUNTIME_REMEDIATION_2026-12-12.md": "e767e7d664571db637d253646051d984b7e88017952eca22441fc7c75483e3c4",
+    "docs/OPERATIONS.md": "51cf7b294128beb9b774dd96d57cfff23e59012184c882cd5a09858d8ee1410c"
   },
   "findings": [
     {
@@ -206,26 +407,6 @@
           "type": "deb",
           "name": "tar",
           "version": "1.35+dfsg-3.1"
-        }
-      ],
-      "disposition": "not_affected_restricted_profile"
-    },
-    {
-      "id": "CVE-2007-5686",
-      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2007-5686",
-      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
-      "components": [
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "login.defs",
-          "version": "1:4.17.4-2+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "passwd",
-          "version": "1:4.17.4-2+deb13u1"
         }
       ],
       "disposition": "not_affected_restricted_profile"
@@ -251,40 +432,6 @@
       "disposition": "not_affected_restricted_profile"
     },
     {
-      "id": "CVE-2011-3374",
-      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2011-3374",
-      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
-      "components": [
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "apt",
-          "version": "3.0.4"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libapt-pkg7.0",
-          "version": "3.0.4"
-        }
-      ],
-      "disposition": "not_affected_restricted_profile"
-    },
-    {
-      "id": "CVE-2011-4116",
-      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2011-4116",
-      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
-      "components": [
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "perl-base",
-          "version": "5.40.1-6+deb13u1"
-        }
-      ],
-      "disposition": "not_affected_restricted_profile"
-    },
-    {
       "id": "CVE-2013-4392",
       "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2013-4392",
       "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
@@ -293,12 +440,6 @@
           "namespace": "debian:distro:debian:13",
           "type": "deb",
           "name": "libsystemd0",
-          "version": "257.13-1~deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libudev1",
           "version": "257.13-1~deb13u1"
         }
       ],
@@ -460,55 +601,7 @@
         {
           "namespace": "debian:distro:debian:13",
           "type": "deb",
-          "name": "bsdutils",
-          "version": "1:2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libblkid1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "liblastlog2-2",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libmount1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libsmartcols1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
           "name": "libuuid1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "login",
-          "version": "1:4.16.0-2+really2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "mount",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "util-linux",
           "version": "2.41.5-0+deb13u1"
         }
       ],
@@ -524,12 +617,6 @@
           "type": "deb",
           "name": "libsystemd0",
           "version": "257.13-1~deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libudev1",
-          "version": "257.13-1~deb13u1"
         }
       ],
       "disposition": "not_affected_restricted_profile"
@@ -543,12 +630,6 @@
           "namespace": "debian:distro:debian:13",
           "type": "deb",
           "name": "libsystemd0",
-          "version": "257.13-1~deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libudev1",
           "version": "257.13-1~deb13u1"
         }
       ],
@@ -564,32 +645,6 @@
           "type": "deb",
           "name": "libsystemd0",
           "version": "257.13-1~deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libudev1",
-          "version": "257.13-1~deb13u1"
-        }
-      ],
-      "disposition": "not_affected_restricted_profile"
-    },
-    {
-      "id": "CVE-2024-56433",
-      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2024-56433",
-      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
-      "components": [
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "login.defs",
-          "version": "1:4.17.4-2+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "passwd",
-          "version": "1:4.17.4-2+deb13u1"
         }
       ],
       "disposition": "not_affected_restricted_profile"
@@ -672,12 +727,6 @@
           "type": "deb",
           "name": "ncurses-base",
           "version": "6.5+20250216-2"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "ncurses-bin",
-          "version": "6.5+20250216-2"
         }
       ],
       "disposition": "not_affected_restricted_profile"
@@ -703,12 +752,6 @@
           "namespace": "debian:distro:debian:13",
           "type": "deb",
           "name": "ncurses-base",
-          "version": "6.5+20250216-2"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "ncurses-bin",
           "version": "6.5+20250216-2"
         }
       ],
@@ -785,7 +828,7 @@
     {
       "id": "CVE-2026-103995",
       "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-103995",
-      "source_assessment": "PYTHON_PROFILE_2026-11-11.md",
+      "source_assessment": "RUNTIME_REMEDIATION_2026-12-12.md",
       "components": [
         {
           "namespace": "nvd:cpe",
@@ -794,7 +837,10 @@
           "version": "3.12.16"
         }
       ],
-      "disposition": "not_affected_restricted_profile"
+      "disposition": "fixed_by_verified_backport",
+      "backport": {
+        "http_client_sha256": "49c6ad24d743d0c4b4535a639b96bea18310ee23e0f3f38bf24f3b28903525d0"
+      }
     },
     {
       "id": "CVE-2026-107784",
@@ -1126,7 +1172,7 @@
     {
       "id": "CVE-2026-124249",
       "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-124249",
-      "source_assessment": "OS_ADVISORY_REVIEW_2026-11-22.md",
+      "source_assessment": "RUNTIME_REMEDIATION_2026-12-12.md",
       "components": [
         {
           "namespace": "nvd:cpe",
@@ -1135,7 +1181,10 @@
           "version": "3.12.16"
         }
       ],
-      "disposition": "not_affected_restricted_profile"
+      "disposition": "fixed_by_verified_backport",
+      "backport": {
+        "cookiejar_sha256": "59776649d6074a9bf6512e25b601f7318c0eeb43f14393e161fa1c401953b3a1"
+      }
     },
     {
       "id": "CVE-2026-125709",
@@ -1162,38 +1211,6 @@
         }
       ],
       "disposition": "not_affected_restricted_profile"
-    },
-    {
-      "id": "CVE-2026-137898",
-      "disposition": "not_affected_restricted_profile",
-      "components": [
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libpam-modules",
-          "version": "1.7.0-5"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libpam-modules-bin",
-          "version": "1.7.0-5"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libpam-runtime",
-          "version": "1.7.0-5"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libpam0g",
-          "version": "1.7.0-5"
-        }
-      ],
-      "source_assessment": "RELEASED_ADVISORY_REVIEW_2026-11-30.md",
-      "source_assessment_sha256": "d5776e0dc747b00ccf104c285cfaa2c6504578364ce3a7fc314330fd7fe381fc"
     },
     {
       "id": "CVE-2026-145112",
@@ -1289,21 +1306,6 @@
       ]
     },
     {
-      "id": "CVE-2026-148636",
-      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-148636",
-      "source_assessment": "PERL_CVE-2026-148636_2026-12-11.md",
-      "source_assessment_sha256": "1873ee7acd706494cea0cfa45e2c53df5025678011281c5bd8bf84d4b6712c2f",
-      "disposition": "not_affected_restricted_profile",
-      "components": [
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "perl-base",
-          "version": "5.40.1-6+deb13u1"
-        }
-      ]
-    },
-    {
       "id": "CVE-2026-15059",
       "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-15059",
       "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
@@ -1313,26 +1315,6 @@
           "type": "deb",
           "name": "libsystemd0",
           "version": "257.13-1~deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libudev1",
-          "version": "257.13-1~deb13u1"
-        }
-      ],
-      "disposition": "not_affected_restricted_profile"
-    },
-    {
-      "id": "CVE-2026-15534",
-      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-15534",
-      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
-      "components": [
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "perl-base",
-          "version": "5.40.1-6+deb13u1"
         }
       ],
       "disposition": "not_affected_restricted_profile"
@@ -1340,7 +1322,7 @@
     {
       "id": "CVE-2026-16052",
       "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-16052",
-      "source_assessment": "OS_ADVISORY_REVIEW_2026-11-22.md",
+      "source_assessment": "RUNTIME_REMEDIATION_2026-12-12.md",
       "components": [
         {
           "namespace": "nvd:cpe",
@@ -1349,7 +1331,10 @@
           "version": "3.12.16"
         }
       ],
-      "disposition": "not_affected_restricted_profile"
+      "disposition": "fixed_by_verified_backport",
+      "backport": {
+        "http_cookies_sha256": "ff4d9abd4fe9a01e74617547a9363d0f74e9d96cb0033a0e5eec30626ef387a5"
+      }
     },
     {
       "id": "CVE-2026-16742",
@@ -1360,12 +1345,6 @@
           "namespace": "debian:distro:debian:13",
           "type": "deb",
           "name": "libsystemd0",
-          "version": "257.13-1~deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libudev1",
           "version": "257.13-1~deb13u1"
         }
       ],
@@ -1421,55 +1400,7 @@
         {
           "namespace": "debian:distro:debian:13",
           "type": "deb",
-          "name": "bsdutils",
-          "version": "1:2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libblkid1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "liblastlog2-2",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libmount1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libsmartcols1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
           "name": "libuuid1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "login",
-          "version": "1:4.16.0-2+really2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "mount",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "util-linux",
           "version": "2.41.5-0+deb13u1"
         }
       ],
@@ -1502,20 +1433,6 @@
         }
       ],
       "disposition": "not_affected_restricted_profile"
-    },
-    {
-      "id": "CVE-2026-40558",
-      "disposition": "not_affected_restricted_profile",
-      "components": [
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "perl-base",
-          "version": "5.40.1-6+deb13u1"
-        }
-      ],
-      "source_assessment": "RELEASED_ADVISORY_REVIEW_2026-11-30.md",
-      "source_assessment_sha256": "d5776e0dc747b00ccf104c285cfaa2c6504578364ce3a7fc314330fd7fe381fc"
     },
     {
       "id": "CVE-2026-42250",
@@ -1616,38 +1533,6 @@
       "disposition": "not_affected_restricted_profile"
     },
     {
-      "id": "CVE-2026-54411",
-      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-54411",
-      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
-      "components": [
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libpam-modules",
-          "version": "1.7.0-5"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libpam-modules-bin",
-          "version": "1.7.0-5"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libpam-runtime",
-          "version": "1.7.0-5"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libpam0g",
-          "version": "1.7.0-5"
-        }
-      ],
-      "disposition": "not_affected_restricted_profile"
-    },
-    {
       "id": "CVE-2026-56391",
       "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-56391",
       "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
@@ -1711,55 +1596,7 @@
         {
           "namespace": "debian:distro:debian:13",
           "type": "deb",
-          "name": "bsdutils",
-          "version": "1:2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libblkid1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "liblastlog2-2",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libmount1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libsmartcols1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
           "name": "libuuid1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "login",
-          "version": "1:4.16.0-2+really2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "mount",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "util-linux",
           "version": "2.41.5-0+deb13u1"
         }
       ],
@@ -1773,55 +1610,7 @@
         {
           "namespace": "debian:distro:debian:13",
           "type": "deb",
-          "name": "bsdutils",
-          "version": "1:2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libblkid1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "liblastlog2-2",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libmount1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libsmartcols1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
           "name": "libuuid1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "login",
-          "version": "1:4.16.0-2+really2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "mount",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "util-linux",
           "version": "2.41.5-0+deb13u1"
         }
       ],
@@ -1835,55 +1624,7 @@
         {
           "namespace": "debian:distro:debian:13",
           "type": "deb",
-          "name": "bsdutils",
-          "version": "1:2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libblkid1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "liblastlog2-2",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libmount1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libsmartcols1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
           "name": "libuuid1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "login",
-          "version": "1:4.16.0-2+really2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "mount",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "util-linux",
           "version": "2.41.5-0+deb13u1"
         }
       ],
@@ -1897,70 +1638,8 @@
         {
           "namespace": "debian:distro:debian:13",
           "type": "deb",
-          "name": "bsdutils",
-          "version": "1:2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libblkid1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "liblastlog2-2",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libmount1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "libsmartcols1",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
           "name": "libuuid1",
           "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "login",
-          "version": "1:4.16.0-2+really2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "mount",
-          "version": "2.41.5-0+deb13u1"
-        },
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "util-linux",
-          "version": "2.41.5-0+deb13u1"
-        }
-      ],
-      "disposition": "not_affected_restricted_profile"
-    },
-    {
-      "id": "CVE-2026-82560",
-      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-82560",
-      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
-      "components": [
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "perl-base",
-          "version": "5.40.1-6+deb13u1"
         }
       ],
       "disposition": "not_affected_restricted_profile"
@@ -1975,20 +1654,6 @@
           "type": "deb",
           "name": "dpkg",
           "version": "1.22.22"
-        }
-      ],
-      "disposition": "not_affected_restricted_profile"
-    },
-    {
-      "id": "CVE-2026-9538",
-      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-9538",
-      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
-      "components": [
-        {
-          "namespace": "debian:distro:debian:13",
-          "type": "deb",
-          "name": "perl-base",
-          "version": "5.40.1-6+deb13u1"
         }
       ],
       "disposition": "not_affected_restricted_profile"

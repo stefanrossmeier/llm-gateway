@@ -13,7 +13,7 @@ LLM Gateway is a Python service and lean client for configurable model providers
 Each project owns its model aliases, provider definitions, credentials and budgets.
 The gateway owns transport, validation, durable accounting and request recovery.
 
-**Version 0.1.0a7 — alpha.** The client supports Python 3.11–3.12; the service
+**Version 0.1.0a8 — alpha.** The client supports Python 3.11–3.12; the service
 requires Python 3.12 on POSIX. This release includes chat, strict JSON, stateless
 Responses and function calls, embeddings, Decisions, and scoped native X search
 through OpenRouter. Provider/model capabilities still require validation.

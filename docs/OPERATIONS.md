@@ -37,6 +37,13 @@ service/config readiness without buying inference. Configure health checks,
 restart policy and shutdown grace periods. A green process status alone is not
 acceptance. [Cost reporting](ACCOUNTING.md) should be part of routine inspection.
 
+The released image is a service runtime. Login/PAM, Perl, mount/namespace,
+terminal utilities and apt are removed after the build creates the service UID.
+Install or update dependencies by building a new reviewed image. Use the Python
+state/diagnostic CLI rather than installing debugging utilities in a running
+container. The exact native profile records installed packages and verifies
+removed packages and executable paths are absent.
+
 ## Upgrades
 
 1. Verify release hashes, exact artifact security assessment and source identity.
