@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0a6
+
+- The request-size guard no longer compares byte size against a token bound;
+  byte limits bound bytes, and the token bound applies during preparation/reservation.
+
 ## 0.1.0a5
 
 - Fix glibc CVE-2026-136270 (High, CVSS 7.8): pin `libc6` and `libc-bin` to
