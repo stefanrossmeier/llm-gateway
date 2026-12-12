@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0a7 — 2026-12-12
+
+- Install the available Debian OpenSSL and shadow security updates instead of
+  carrying restricted-profile dispositions for already-fixed packages.
+- Monitor the actual published release and its own hash-verified assessment;
+  reject unknown release manifests and preserve immutable release protection.
+- Recover the unavailable a6 release under a fresh version, retaining the
+  request-size guard correction.
+
 ## 0.1.0a6
 
 - The request-size guard no longer compares byte size against a token bound;

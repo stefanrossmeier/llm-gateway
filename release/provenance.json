@@ -1,24 +1,29 @@
 {
-  "version": "0.1.0a6",
-  "source_commit": "57d46fccf8fcfa482efeb013e7ccc61d2ef21140",
-  "authored_source_sha256": "5519b8feb9ae83b9220eb9c605507a2eb3f8d6889159691d5adafcd0eb8a50da",
-  "created_at": "2026-12-12T06:34:52Z",
+  "version": "0.1.0a7",
+  "source_commit": "7e241b5b99225cf5b2724776e856b85074c93977",
+  "authored_source_sha256": "430b8658eec86b497360024cc4828f6627596b27071f9b33e6dfec75e5330b3f",
+  "created_at": "2026-12-12T07:40:27.226934+00:00",
   "platforms": {
     "arm64": {
-      "raw_matches": 228,
-      "distinct_advisories": 104
+      "raw_matches": 187,
+      "distinct_advisories": 90
     },
     "amd64": {
-      "raw_matches": 228,
-      "distinct_advisories": 104
+      "raw_matches": 187,
+      "distinct_advisories": 90
     }
   },
   "verification": {
-    "offline_tests": "1253 passed; 4 known --cov-only subprocess/socket failures (they pass without the coverage hook).",
+    "offline_tests": 1263,
+    "live_tests_deselected": 4,
+    "branch_coverage_gate": "passed",
+    "native_mocked_adapter_calls_per_architecture": 8,
     "paid_inference_performed": false,
     "telegram_delivery_performed": false
   },
   "security_scope": [
-    "The a6 images have the same finding set as a5, with six owner-approved restricted-profile dispositions."
+    "41 component matches removed by available Debian OpenSSL/shadow fixes; 187 raw matches / 90 advisories remain per architecture.",
+    "58 unfixed High component matches remain; 14 matches have fixes listed in newer Python branches outside supported 3.11/3.12.",
+    "Remaining exact component/profile dispositions manually reviewed; no clean-image claim."
   ]
 }

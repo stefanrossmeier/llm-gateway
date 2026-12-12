@@ -2,7 +2,7 @@ name: Dependency and container security review
 on:
   push:
     branches: [main]
-    paths: ["src/**", "deploy/**", "scripts/**", "pyproject.toml", "uv.lock", "Dockerfile", "docs/evidence/**", "docs/SECURITY_MONITORING.md", ".github/workflows/**"]
+    paths: ["src/**", "deploy/**", "scripts/**", "pyproject.toml", "uv.lock", "Dockerfile", "docs/evidence/**", "docs/SECURITY_MONITORING.md", "release/**", ".github/workflows/**"]
   release:
     types: [published]
   schedule:
@@ -77,15 +77,10 @@ jobs:
           python-version: '3.12'
       - name: Read trusted immutable release source identity
         id: release
-        run: |
-          python - <<'PY'
-          import os, runpy
-          from pathlib import Path
-          manifest = runpy.run_path('scripts/check_release_assets.py')['manifest']
-          data = manifest(Path('release/0.1.0a4.json'))
-          with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
-              output.write(f"commit={data['source_commit']}\n")
-          PY
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_EVENT_TAG: ${{ github.event.release.tag_name }}
+        run: python scripts/select_monitored_release.py
       - name: Check out exact release source as static review input
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -93,12 +88,14 @@ jobs:
           path: released-source
           persist-credentials: false
       - name: Verify released commit and authored source identity before review
+        env:
+          RELEASE_MANIFEST: ${{ steps.release.outputs.manifest }}
         run: |
           python - <<'PY'
-          import runpy, subprocess
+          import os, runpy, subprocess
           from pathlib import Path
           data = runpy.run_path('scripts/check_release_assets.py')['manifest'](
-              Path('release/0.1.0a4.json'))
+              Path(os.environ['RELEASE_MANIFEST']))
           source = Path('released-source').resolve()
           commit = subprocess.run(
               ['git', '-C', str(source), 'rev-parse', 'HEAD'], check=True,
@@ -113,16 +110,19 @@ jobs:
       - name: Download exact private assets and verify trusted hashes before scanning
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python scripts/check_release_assets.py release/0.1.0a4.json "${{ runner.temp }}/gateway-release-assets" --download
+          RELEASE_MANIFEST: ${{ steps.release.outputs.manifest }}
+        run: python scripts/check_release_assets.py "$RELEASE_MANIFEST" "${{ runner.temp }}/gateway-release-assets" --download
       - name: Scan both exact archives and enforce current scoped dispositions
         env:
           RELEASE_ASSETS: ${{ runner.temp }}/gateway-release-assets
+          RELEASE_MANIFEST: ${{ steps.release.outputs.manifest }}
+          RELEASE_ASSESSMENT: ${{ steps.release.outputs.assessment }}
         run: |
           python - <<'PY'
           import json, os, runpy, subprocess, tempfile
           from pathlib import Path
 
-          manifest = json.loads(Path('release/0.1.0a4.json').read_text())
+          manifest = json.loads(Path(os.environ['RELEASE_MANIFEST']).read_text())
           assets = Path(os.environ['RELEASE_ASSETS']).resolve()
           reports = Path('reports').resolve()
           reports.mkdir(exist_ok=True)
@@ -149,8 +149,7 @@ jobs:
                       ], check=True, stdin=subprocess.DEVNULL, timeout=900)
                   result = gate(
                       reports / report,
-                      assessment=Path('docs/evidence/container-candidate-assessment-2026-11-25.json'),
-                      supplement=Path('docs/evidence/released-supplement-2026-11-30.json'),
+                      assessment=assets / os.environ['RELEASE_ASSESSMENT'],
                       profile=assets / files['profile'], root=source, policy='fixable',
                   )
                   (reports / f'released-{architecture}-policy.json').write_text(
