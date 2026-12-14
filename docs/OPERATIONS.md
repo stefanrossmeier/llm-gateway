@@ -69,3 +69,39 @@ Restores start fenced because external charges may have occurred after a backup.
 Preserve the original ledger and provider evidence; resolve gaps before permitting
 new spending. Do not replace a live ledger with a fresh database to clear a cap.
 Backups and retained results may contain sensitive data; protect them accordingly.
+
+## Provider failure diagnostics
+
+When private result retention is enabled, provider failures retain a separate,
+operator-only diagnostic under the state directory's `diagnostics/` directory.
+The diagnostic records the actual upstream HTTP status, bounded error message
+and provider detail, allowlisted upstream request IDs, response size/hash, the
+request parameter fingerprint, dispatch state and transport/SDK exception type.
+It binds the receipt, request, trace, project and original configuration digest.
+No request body, authorization header or arbitrary SDK exception text is stored.
+Provider credentials and complete input/instruction strings are redacted inside
+the credential-owning worker before diagnostic evidence crosses the process boundary.
+Upstream error text is untrusted and may quote fragments of an input; keep this
+operator evidence private and never paste it into public issues without review.
+
+Use the existing error's receipt ID or `X-Gateway-Receipt-Id` header:
+
+```sh
+llm-gateway diagnostics --state-dir /absolute/private/state --receipt-id RECEIPT_ID
+```
+
+This filesystem-authorized command makes no provider request, loads no credentials
+and does not acquire the live service's state lease. HTTP callers receive only the
+safe classified code and receipt reference, never this error text. Result metadata
+records `provider_diagnostic_receipt_id`, or an explicit `provider_diagnostic_status`
+of `persistence_failed` if saving failed. The `X-Gateway-Diagnostic-Status` response
+header also exposes `retained` or `persistence_failed` without private error text.
+Diagnostic persistence occurs after
+accounting settlement; it cannot release a hold or convert missing cost into zero.
+
+Files and their directory are owner-only. They use the project's existing result
+retention TTL; expired files cannot be read through the command and are pruned on
+subsequent failure writes. Diagnostics are disabled when `retain_results` is false.
+The SQLite backup command covers accounting state, not these expiring diagnostic
+files; copy them separately when preserving incident evidence. Existing historical
+failures whose provider details were discarded cannot be reconstructed by this feature.

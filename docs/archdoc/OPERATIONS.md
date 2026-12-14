@@ -123,3 +123,12 @@ route documented in [SECURITY.md](https://github.com/stefanrossmeier/llm-gateway
 representative load performance or an installation's current state. Paid tests
 require a separate exact-scope plan. X allowances are risk acceptance, not hard
 upstream spending caps ([docs/X_SEARCH.md](https://github.com/stefanrossmeier/llm-gateway/blob/6d36e06bd378a0c7f2326bae904b4b30ac0613a8/docs/X_SEARCH.md)).
+
+### Private provider error evidence
+
+Provider failures with private result retention enabled now retain bounded,
+credential-redacted operator diagnostics outside the public result/receipt body.
+Use `llm-gateway diagnostics --state-dir STATE --receipt-id RECEIPT` while the
+service is live. See [provider failure diagnostics](../OPERATIONS.md#provider-failure-diagnostics)
+for access, retention, correlation and backup boundaries. Missing diagnostic
+persistence is visible separately and never changes accounting or retry policy.

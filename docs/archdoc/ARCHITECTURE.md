@@ -107,3 +107,11 @@ Advisory dispositions apply to exact restricted artifacts and expire. **Missing:
 representative load/latency SLO evidence and a universal paid-provider acceptance
 matrix. These do not follow from offline tests ([docs/TESTING.md](https://github.com/stefanrossmeier/llm-gateway/blob/6d36e06bd378a0c7f2326bae904b4b30ac0613a8/docs/TESTING.md),
 [docs/RELEASING.md](https://github.com/stefanrossmeier/llm-gateway/blob/6d36e06bd378a0c7f2326bae904b4b30ac0613a8/docs/RELEASING.md)).
+
+Failure observability: the credential-owning provider boundary now captures bounded,
+redacted upstream rejection details and transport classification before SDK wrapping
+loses them. The owned-worker protocol carries them privately; after monetary
+settlement, the engine persists an owner-only diagnostic correlated to the attempt,
+request, trace and immutable config digest. Public responses retain safe codes and
+receipt references. An inference-free filesystem CLI reads this expiring evidence;
+diagnostic storage does not participate in admission or monetary settlement.

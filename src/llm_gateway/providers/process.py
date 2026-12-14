@@ -101,7 +101,10 @@ class OwnedProviderProcess:
             result = decode_evidence(response.get("evidence"))
             if "error" in response:
                 raise ProviderFailure(
-                    response["error"], dispatched=response.get("dispatched", True), evidence=result
+                    response["error"],
+                    dispatched=response.get("dispatched", True),
+                    evidence=result,
+                    diagnostic=response.get("diagnostic"),
                 )
             if result is None:
                 raise ValueError()
