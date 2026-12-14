@@ -22,6 +22,7 @@ from llm_gateway.providers.pricing import estimate_usd, reserve_usd
 from llm_gateway.providers.process import OwnedProviderProcess
 from llm_gateway.providers.runtime import ProviderEvidence, ProviderFailure
 from llm_gateway.storage.buckets import bind_bucket
+from llm_gateway.storage.diagnostics import retain_diagnostic
 from llm_gateway.storage.ledger import Ledger, LedgerError, exact_money, safe_error_code
 from llm_gateway.storage.periods import period_window
 from llm_gateway.storage.results import Results
@@ -569,6 +570,22 @@ class Engine:
                 else:
                     status = "unavailable"
                 self.ledger.settle(authority.project, attempt, status=status, **evidence)
+                if failure and failure.diagnostic and config.evidence_policy.retain_results:
+                    try:
+                        retain_diagnostic(
+                            self.store.root,
+                            attempt,
+                            failure.diagnostic,
+                            project_id=authority.project,
+                            request_id=request.request_id,
+                            trace_id=row["trace_id"],
+                            config_digest=snapshot.digest,
+                            ttl_seconds=config.evidence_policy.result_ttl_seconds,
+                        )
+                        output.metadata["provider_diagnostic_receipt_id"] = attempt
+                    except (OSError, ValueError, TypeError, KeyError):
+                        # Observability failure must never erase or alter settlement.
+                        output.metadata["provider_diagnostic_status"] = "persistence_failed"
                 if "validation_diagnostic" in output.metadata:
                     break
                 if (

@@ -159,6 +159,10 @@ def create_app(
         }
         if result.receipts:
             data["X-Gateway-Receipt-Id"] = result.receipts[-1].receipt_id
+        if result.provider_metadata.get("provider_diagnostic_receipt_id"):
+            data["X-Gateway-Diagnostic-Status"] = "retained"
+        elif result.provider_metadata.get("provider_diagnostic_status") == "persistence_failed":
+            data["X-Gateway-Diagnostic-Status"] = "persistence_failed"
         return data
 
     def result_response(result, projection=None):
