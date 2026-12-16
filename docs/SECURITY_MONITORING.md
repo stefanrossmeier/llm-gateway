@@ -1,8 +1,19 @@
 # Immutable release monitoring policy
 
-The daily/manual released job selects the most recently published immutable
-release, including prereleases. A release event selects that event's tag. The
-selected tag must have a committed manifest; missing or mismatched manifests
+[Security inspection](../.github/workflows/security.yml) has one automatic run
+every night at **03:17 Europe/Berlin**, with timezone-aware scheduling.
+The same run collects current-main candidate evidence and monitors the exact
+immutable release. Candidate collection remains unapproved evidence; it does not
+approve or publish a release.
+
+Manual dispatch defaults to `all`; `candidate` and `released` can be selected for
+a focused operator retry. Pushes, pull requests and release publication do not
+start extra full inspections. Regular CI continues on its configured events.
+Configure GitHub Actions email notifications to **Only notify for failed workflows**
+to receive failure emails. GitHub may delay scheduled starts.
+
+The nightly/manual released job selects the most recently published immutable
+release, including prereleases. The selected tag must have a committed manifest; missing or mismatched manifests
 fail instead of falling back to an older release. Monitoring downloads and
 verifies both exact archives and their profiles, checks out the manifest's
 source commit, and verifies its authored-source digest. The assessment comes
