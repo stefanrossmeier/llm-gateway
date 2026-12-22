@@ -5,6 +5,7 @@ The Decisions seam is deliberately pin-specific: its public entrypoint does not
 accept an owned HTTP client. Preparation and transformation still use LiteLLM.
 """
 
+import hashlib
 import importlib.metadata
 import json
 import logging
@@ -22,6 +23,7 @@ from llm_gateway.contracts import TokenUsage, parse_usd
 from llm_gateway.isolation.network import owned_network, proxy_destination
 
 from . import LITELLM_VERSION
+from .diagnostics import failure_diagnostic
 from .preparation import PreparedCall
 
 _lock = threading.Lock()
@@ -69,8 +71,9 @@ class ProviderEvidence:
 
 
 class ProviderFailure(Exception):
-    def __init__(self, code: str, *, dispatched: bool, evidence=None):
+    def __init__(self, code: str, *, dispatched: bool, evidence=None, diagnostic=None):
         self.code, self.dispatched, self.evidence = code, dispatched, evidence
+        self.diagnostic = diagnostic
         super().__init__(code)
 
 
@@ -248,6 +251,8 @@ class ProviderRuntime:
             else prefix.removesuffix("/v1") + "/alpha/decisions",
         }[prepared.operation]
         dispatched, captured, response_status = False, None, None
+        response_body, response_headers, wire_digest = b"", {}, None
+        transport_error_type = None
         routing_failure = None
         expected_wire = prepared.body
         expected_wire.update(expected_wire.pop("extra_body", {}))
@@ -269,7 +274,7 @@ class ProviderRuntime:
                 raise ProviderFailure("provider_parameters_changed", dispatched=False)
 
         def guard(request):
-            nonlocal dispatched
+            nonlocal dispatched, wire_digest
             if dispatched:
                 raise ProviderFailure("opaque_retry_denied", dispatched=True)
             if (
@@ -300,11 +305,13 @@ class ProviderRuntime:
             if transformed.get("model") != prepared.upstream_model:
                 raise ProviderFailure("provider_model_mismatch", dispatched=False)
             checked_wire_parameters(prepared, transformed, expected_wire)
+            wire_digest = hashlib.sha256(request.content).hexdigest()
             dispatched = True
 
         def capture(response):
-            nonlocal captured, response_status, routing_failure
+            nonlocal captured, response_status, routing_failure, response_body, response_headers
             response_status = response.status_code
+            response_headers = response.headers
             if response.headers.get("content-encoding", "identity") not in {"identity", ""}:
                 raise ProviderFailure("provider_compression_denied", dispatched=True)
             content = bytearray()
@@ -313,6 +320,7 @@ class ProviderRuntime:
                 if len(content) > MAX_RESPONSE_BYTES:
                     raise ProviderFailure("provider_response_too_large", dispatched=True)
             response._content = bytes(content)
+            response_body = bytes(content)
             try:
                 payload = json.loads(content, parse_float=Decimal)
                 if isinstance(payload, dict):
@@ -345,10 +353,15 @@ class ProviderRuntime:
 
         class OwnedTransport(httpx.BaseTransport):
             def handle_request(self, request):
-                with owned_network(
-                    *(self_destination or (host, 443)), public=self_destination is None
-                ):
-                    return transport.handle_request(request)
+                nonlocal transport_error_type
+                try:
+                    with owned_network(
+                        *(self_destination or (host, 443)), public=self_destination is None
+                    ):
+                        return transport.handle_request(request)
+                except httpx.TransportError as error:
+                    transport_error_type = type(error).__name__
+                    raise
 
             def close(self):
                 transport.close()
@@ -430,7 +443,20 @@ class ProviderRuntime:
                     else "provider_before_dispatch_failed",
                 )
             )
-            raise ProviderFailure(code, dispatched=dispatched, evidence=captured) from None
+            diagnostic = failure_diagnostic(
+                prepared,
+                key=key,
+                status=response_status,
+                payload=captured.payload if captured else None,
+                raw=response_body,
+                headers=response_headers,
+                wire_digest=wire_digest,
+                exception_type=transport_error_type or type(error).__name__,
+                dispatched=dispatched,
+            )
+            raise ProviderFailure(
+                code, dispatched=dispatched, evidence=captured, diagnostic=diagnostic
+            ) from None
 
     @staticmethod
     def _decisions(body, key, prepared, handler, approve_wire, provider):

@@ -55,7 +55,13 @@ def main():
                         if error.evidence.measured_usd is not None
                         else None
                     )
-                response = {"error": error.code, "dispatched": error.dispatched, "evidence": data}
+                response = {
+                    "error": error.code,
+                    "dispatched": error.dispatched,
+                    "evidence": data,
+                }
+                if error.diagnostic is not None:
+                    response["diagnostic"] = error.diagnostic
         except Exception:
             pass
     encoded = json.dumps(

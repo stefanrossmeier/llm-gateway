@@ -45,6 +45,9 @@ def main(argv: list[str] | None = None) -> int:
     restore = state_commands.add_parser("restore")
     restore.add_argument("--state-dir", type=Path, required=True)
     restore.add_argument("--input", type=Path, required=True)
+    diagnostics = commands.add_parser("diagnostics")
+    diagnostics.add_argument("--state-dir", type=Path, required=True)
+    diagnostics.add_argument("--receipt-id", required=True)
     args = parser.parse_args(argv)
     if args.version:
         from llm_gateway import __version__
@@ -55,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
         require_service_python()
     except RuntimeError as error:
         parser.exit(2, str(error) + "\n")
-    if args.command in {"serve", "token", "state"} and os.name != "posix":
+    if args.command in {"serve", "token", "state", "diagnostics"} and os.name != "posix":
         print(json.dumps({"status": "error", "code": "service_requires_posix"}), file=sys.stderr)
         return 2
     if args.command == "serve":
@@ -86,6 +89,18 @@ def main(argv: list[str] | None = None) -> int:
                 code = "service_start_failed"
             print(json.dumps({"status": "error", "code": code}), file=sys.stderr)
             return 2
+        return 0
+    if args.command == "diagnostics":
+        from llm_gateway.storage.diagnostics import read_diagnostic
+
+        try:
+            result = read_diagnostic(args.state_dir, args.receipt_id)
+        except (OSError, ValueError, TypeError, KeyError):
+            print(
+                json.dumps({"status": "error", "code": "diagnostic_unavailable"}), file=sys.stderr
+            )
+            return 2
+        print(json.dumps(result))
         return 0
     if args.command == "state":
         import sqlite3

@@ -57,6 +57,8 @@ def test_http_status_survives_with_no_raw_error_or_secret(status, expected):
     # Only the classified code crosses the failure channel, never response text.
     assert "private-prompt" not in str(error)
     assert "synthetic-secret" not in json.dumps(error.evidence.payload)
+    assert error.diagnostic["http_status"] == status
+    assert "synthetic-secret" not in json.dumps(error.diagnostic)
 
 
 def test_transport_failure_is_distinct_from_failure_before_http():
@@ -73,6 +75,8 @@ def test_transport_failure_is_distinct_from_failure_before_http():
         owned.invoke(call, provider)
     assert caught.value.code == "provider_transport_failed"
     assert caught.value.dispatched and caught.value.evidence is None
+    assert caught.value.diagnostic["http_status"] is None
+    assert caught.value.diagnostic["exception_type"] == "ConnectError"
 
 
 def test_sdk_failure_before_dispatch_does_not_echo_exception(monkeypatch):
@@ -92,6 +96,79 @@ def test_sdk_failure_before_dispatch_does_not_echo_exception(monkeypatch):
         owned.invoke(call, provider)
     assert caught.value.code == "provider_before_dispatch_failed"
     assert not caught.value.dispatched and caught.value.evidence is None
+    assert caught.value.diagnostic["exception_type"] == "ValueError"
+
+
+def test_private_rejection_preserves_reason_and_upstream_id_without_prompt_or_key():
+    import base64
+
+    call, provider = prepared()
+    prompt = "a private synthetic instruction"
+    body = call.body
+    body["messages"] = [{"role": "user", "content": prompt}]
+    from dataclasses import replace
+
+    call = replace(call, body_json=json.dumps(body))
+    key = "synthetic-secret"
+    owned = runtime.ProviderRuntime(
+        transport_factory=lambda: httpx.MockTransport(
+            lambda request: httpx.Response(
+                400,
+                headers={"x-request-id": "upstream-fixture", "authorization": key},
+                json={
+                    "error": {
+                        "message": "Invalid x_search parameters: " + prompt,
+                        "code": 400,
+                        "type": "invalid_request",
+                        "param": "tools",
+                        "metadata": {
+                            "provider_name": "fixture",
+                            "raw": key + " " + base64.b64encode(key.encode()).decode(),
+                        },
+                        "unrelated": "must-not-retain",
+                    }
+                },
+            )
+        ),
+        environment={"ONLY_KEY": key},
+    )
+    with pytest.raises(runtime.ProviderFailure) as caught:
+        owned.invoke(call, provider)
+    diagnostic = caught.value.diagnostic
+    assert diagnostic["error"]["message"].startswith("Invalid x_search parameters:")
+    assert diagnostic["error"]["param"] == "tools"
+    assert diagnostic["upstream_request_ids"] == {"x-request-id": "upstream-fixture"}
+    encoded = json.dumps(diagnostic)
+    assert prompt not in encoded and key not in encoded and "must-not-retain" not in encoded
+    assert len(diagnostic["request_sha256"]) == len(diagnostic["response_sha256"]) == 64
+
+
+def test_non_json_error_and_malformed_fields_are_bounded():
+    from llm_gateway.providers.diagnostics import failure_diagnostic
+
+    call, _ = prepared()
+    diagnostic = failure_diagnostic(
+        call,
+        key="",
+        status=502,
+        raw=b"upstream gateway unavailable",
+        dispatched=True,
+    )
+    assert diagnostic["error"]["body_excerpt"] == "upstream gateway unavailable"
+    diagnostic = failure_diagnostic(
+        call,
+        key="",
+        payload={
+            "error": {
+                "code": [],
+                "message": "\x00é" * 10000,
+                "metadata": {"raw": {}, "provider_name": "fixture"},
+            }
+        },
+    )
+    assert "code" not in diagnostic["error"]
+    assert len(diagnostic["error"]["message"].encode()) <= 4096
+    assert "\x00" not in diagnostic["error"]["message"]
 
 
 @pytest.mark.parametrize(

@@ -132,16 +132,21 @@ def worker_message():
     ).encode()
 
 
-def test_provider_worker_failure_without_evidence_stays_nullable(monkeypatch):
+@pytest.mark.parametrize("diagnostic", [None, {"http_status": 400, "error": {"param": "tools"}}])
+def test_provider_worker_failure_without_evidence_stays_nullable(monkeypatch, diagnostic):
     response = provider_main(
         monkeypatch,
         worker_message(),
         runtime.ProviderFailure(
             "provider_failed",
             dispatched=True,
+            diagnostic=diagnostic,
         ),
     )
-    assert response == {"error": "provider_failed", "dispatched": True, "evidence": None}
+    expected = {"error": "provider_failed", "dispatched": True, "evidence": None}
+    if diagnostic is not None:
+        expected["diagnostic"] = diagnostic
+    assert response == expected
 
 
 def test_provider_worker_truncates_oversized_output_but_keeps_exact_observed_cost(monkeypatch):
