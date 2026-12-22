@@ -19,10 +19,10 @@ RUN apt-get update \
       libc6=2.41-12+deb13u6 libc-bin=2.41-12+deb13u6 \
       libssl3t64=3.5.10-1~deb13u1 openssl=3.5.10-1~deb13u1 \
       openssl-provider-legacy=3.5.10-1~deb13u1 \
-      passwd=1:4.17.4-2+deb13u1 login.defs=1:4.17.4-2+deb13u1 \
+      passwd=1:4.17.5-0+deb13u1 login.defs=1:4.17.5-0+deb13u1 \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libc6)" ge '2.41-12+deb13u6' \
     && test "$(dpkg-query -W -f='${Version}' libssl3t64)" = '3.5.10-1~deb13u1' \
-    && test "$(dpkg-query -W -f='${Version}' passwd)" = '1:4.17.4-2+deb13u1' \
+    && test "$(dpkg-query -W -f='${Version}' passwd)" = '1:4.17.5-0+deb13u1' \
     && rm -rf /var/lib/apt/lists/*
 # CPython's exact 3.12 backport of CVE-2026-124249; checksum fails closed.
 ADD --checksum=sha256:59776649d6074a9bf6512e25b601f7318c0eeb43f14393e161fa1c401953b3a1 --chmod=0644 https://raw.githubusercontent.com/python/cpython/c43d8adf46d7a73d9d8d4a671aa8d3f15467aca4/Lib/http/cookiejar.py /usr/local/lib/python3.12/http/cookiejar.py
