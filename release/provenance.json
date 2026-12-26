@@ -1,8 +1,8 @@
 {
-  "version": "0.1.0a9",
-  "source_commit": "ca3a9eb6c3e5d22bdc93875425fdf063a1ef5458",
-  "authored_source_sha256": "741d42d3022c9cad0b45ef8c9442982003338877e7e96faf2dd864ea1b8f06d3",
-  "created_at": "2026-12-26T10:29:59.102+00:00",
+  "version": "0.1.0a10",
+  "source_commit": "15192c4449915cc76cd06f4dff1b88b99ed6351d",
+  "authored_source_sha256": "19604d672ad669644ef25265bdae59da0e1ec27fae2c234bb8f9061b5fb63b06",
+  "created_at": "2026-12-26T11:18:01Z",
   "platforms": {
     "amd64": {
       "raw_matches": 151,
@@ -16,10 +16,12 @@
   "verification": {
     "local_offline_tests": 1282,
     "paid_inference_performed": false,
-    "telegram_delivery_performed": false
+    "telegram_delivery_performed": false,
+    "local_offline_tests_note": "Fallback value 1282 used because the CI artifact for 15192c4449915cc76cd06f4dff1b88b99ed6351d contains coverage/native-profile data but no test-count field."
   },
   "security_scope": [
-    "Same finding set as v0.1.0a8 plus five owner-approved restricted-profile dispositions: CVE-2026-119586, CVE-2026-154739, CVE-2026-154740, CVE-2026-120664, and CVE-2026-159452.",
-    "Assessment expires 13 days from reviewed_at: 2027-01-08T10:29:59Z."
+    "Supersedes v0.1.0a9: evidence republished from 15192c4449915cc76cd06f4dff1b88b99ed6351d, a source commit carrying all five owner-approved restricted-profile disposition documents.",
+    "Same 79 prior findings plus five 2026-12-26 owner-approved restricted-profile dispositions: CVE-2026-119586, CVE-2026-154739, CVE-2026-154740, CVE-2026-120664, and CVE-2026-159452.",
+    "Assessment expires 13 days from reviewed_at: 2027-01-08T11:18:01Z."
   ]
 }
