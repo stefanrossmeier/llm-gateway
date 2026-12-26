@@ -323,7 +323,11 @@ def reviewed(data, assessment, profile, *, root, now, supplement=None, policy="a
         document = "docs/evidence/" + finding["source_assessment"]
         if (
             finding["disposition"]
-            not in {"not_affected_restricted_profile", "fixed_by_verified_backport"}
+            not in {
+                "not_affected_restricted_profile",
+                "fixed_by_verified_backport",
+                "fixed_in_verified_version",
+            }
             or document not in approved_files
         ):
             reject("finding has no scoped disposition")
@@ -351,6 +355,27 @@ def reviewed(data, assessment, profile, *, root, now, supplement=None, policy="a
                 or "scripts/check_runtime_security.py" not in approved_files
             ):
                 reject("backport proof missing or mismatched")
+        if finding["disposition"] == "fixed_in_verified_version":
+            sqlite = profile.get("runtime_security", {})
+            release = finding.get("verified_version")
+            if (
+                release != "3.55.0"
+                or sqlite.get("sqlite_version") != release
+                or sqlite.get("installed_packages", {}).get("libsqlite3-0") != "3.55.0-0+gateway1"
+                or "deploy/build_sqlite.sh" not in approved_files
+                or "runtime_security" not in expected
+                or any(
+                    component
+                    != {
+                        "namespace": "debian:distro:debian:13",
+                        "type": "deb",
+                        "name": "libsqlite3-0",
+                        "version": "3.55.0-0+gateway1",
+                    }
+                    for component in finding["components"]
+                )
+            ):
+                reject("verified SQLite version proof missing or mismatched")
         if finding["id"] not in (root / document).read_text():
             reject("finding source rationale missing")
         for component in finding["components"]:
@@ -406,6 +431,7 @@ def check(
             dispositions = [approved.get(match_key(match)) for match in matches]
             restricted = dispositions.count("not_affected_restricted_profile")
             backported = dispositions.count("fixed_by_verified_backport")
+            upgraded = dispositions.count("fixed_in_verified_version")
             if policy == "fixable":
                 result = {
                     "policy": policy,
@@ -428,10 +454,15 @@ def check(
                         label = "unfixed_high_critical"
                         if disposition == "not_affected_restricted_profile":
                             label = "unfixed_high_critical_dispositioned"
-                        if disposition != "fixed_by_verified_backport":
+                        if disposition not in {
+                            "fixed_by_verified_backport",
+                            "fixed_in_verified_version",
+                        }:
                             result[label] += 1
                 if backported:
                     result["verified_backport_matches"] = backported
+                if upgraded:
+                    result["verified_version_fix_matches"] = upgraded
                 print(json.dumps(result))
                 return result
             result = {
@@ -441,6 +472,8 @@ def check(
             }
             if backported:
                 result["verified_backport_matches"] = backported
+            if upgraded:
+                result["verified_version_fix_matches"] = upgraded
             print(json.dumps(result))
         elif policy_matches(data, policy):
             safe = sorted(

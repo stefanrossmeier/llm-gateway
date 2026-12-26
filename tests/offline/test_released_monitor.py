@@ -156,6 +156,7 @@ def test_current_gate_checks_both_archives_against_release_source_and_rejects_ne
             scan["matches"][0]["vulnerability"]["id"] = "UNREVIEWED-NEW"
         scans[f"released-{arch}-advisories.json"] = scan
     review = assets / "container-candidate-assessment-2026-11-25.json"
+    approval["candidate_source_commit"] = data["source_commit"]
     review.write_text(json.dumps(approval))
     monkeypatch.setenv("RELEASE_ASSETS", str(assets))
     checked = []
