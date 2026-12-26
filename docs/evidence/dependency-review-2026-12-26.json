@@ -1,6 +1,6 @@
 {
-  "reviewed_at": "2026-12-26T10:03:03.945318+00:00",
-  "lock_sha256": "25d0a5faca10bdd0af56ea30672da21e455e5009732d93d61f893ea2ee78e032",
+  "reviewed_at": "2026-12-26T10:53:50.663058+00:00",
+  "lock_sha256": "37c64261b04d0a2bfc3538f95b6557ec32ad0976d134b1fc5b63ae0128bb809a",
   "sources": [
     "https://api.osv.dev/v1/querybatch",
     "https://pypi.org"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0a10 — 2026-12-26
+
+- Republish the v0.1.0a9 renewal evidence from a source commit that includes all
+  five disposition documents. No application code change.
+
 ## 0.1.0a9 — 2026-12-26
 
 - Renew the restricted-profile review for the v0.1.0a8 evidence, recording four
