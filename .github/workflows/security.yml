@@ -125,7 +125,11 @@ jobs:
           assets = Path(os.environ['RELEASE_ASSETS']).resolve()
           reports = Path('reports').resolve()
           reports.mkdir(exist_ok=True)
-          gate = runpy.run_path('scripts/check_image_advisories.py')['check']
+          tools = runpy.run_path('scripts/check_image_advisories.py')
+          gate = tools['check']
+          assessment = assets / os.environ['RELEASE_ASSESSMENT']
+          if tools['read_json'](assessment).get('candidate_source_commit') != manifest['source_commit']:
+              raise SystemExit('Assessment source commit differs from the release manifest')
           source = Path('released-source').resolve()
           scanner = 'ghcr.io/anchore/grype:v0.121.3@sha256:13113eeceab017260370cf540e1d25442c59665fd07d1b09b66d63bb0c282887'
           rejected = []
@@ -148,7 +152,7 @@ jobs:
                       ], check=True, stdin=subprocess.DEVNULL, timeout=900)
                   result = gate(
                       reports / report,
-                      assessment=assets / os.environ['RELEASE_ASSESSMENT'],
+                      assessment=assessment,
                       profile=assets / files['profile'], root=source, policy='fixable',
                   )
                   (reports / f'released-{architecture}-policy.json').write_text(
@@ -159,7 +163,12 @@ jobs:
                           summary.write(
                               f"### Released {architecture} image\n\n"
                               f"Policy: fixable High/Critical. Raw matches: {result['raw_matching_advisories']}. "
-                              f"Unfixed High/Critical (unresolved): {result['unfixed_high_critical']}. "
+                              f"Unreviewed unfixed High/Critical: {result['unfixed_high_critical']}. "
+                              f"Unfixed High/Critical with scoped dispositions: "
+                              f"{result['unfixed_high_critical_dispositioned']}. "
+                              f"Verified backports: {result.get('verified_backport_matches', 0)}. "
+                              f"Fixed by verified version: {result.get('verified_version_fix_matches', 0)}. "
+                              f"Unreviewed matches across all severities: {result['unreviewed_matches']}. "
                               f"Fixable matches with existing scoped dispositions: "
                               f"{result['fixable_high_critical_dispositioned']}. No clean-image claim.\n")
               except (subprocess.SubprocessError, SystemExit) as error:

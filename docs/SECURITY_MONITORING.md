@@ -27,12 +27,12 @@ must have an existing current, hash-bound scoped disposition or the job fails.
 Existing source/native/runtime profile, scanner-policy and approval-expiry checks
 remain mandatory; this change does not renew or broaden a disposition.
 
-Unfixed High/Critical findings remain unresolved and are counted in the Actions
-summary. Lower findings remain in the full raw Grype JSON. For each architecture,
-`released-ARCH-policy.json` distinguishes raw matches, verified dispositions,
-fixable High/Critical matches with dispositions and unresolved unfixed matches.
-No clean-image claim is made. The default CLI policy remains strict (`all`);
-the monitoring workflow explicitly requests `fixable`.
+For each architecture, `released-ARCH-policy.json` reports raw matches,
+verified restricted-profile dispositions, verified backports, and findings
+with no verified disposition. It reports unfixed High/Critical findings
+with a verified scoped disposition separately from unresolved ones. The raw
+Grype JSON preserves every scanner match. The default CLI policy is strict
+(`all`); the monitoring workflow requests `fixable`.
 
 The 2026-12-05 failure was 30 newly matched filelock 4.2.10 advisories with Low or
 Medium severity, not a workflow syntax error. GitHub advisory ranges and PyPI/OSV
@@ -70,9 +70,9 @@ standalone audit defaults to the stricter `any` threshold unless explicitly set.
 A vendor-version scan may continue to report a CVE after a source backport.
 `fixed_by_verified_backport` is separate from restricted-profile non-applicability.
 The current exceptions are limited to CVE-2026-124249 (cross-domain cookie
-deletion), CVE-2026-103995 (HTTP response framing) and CVE-2026-16052 (cookie
-attribute injection). Each assessment binds the corresponding installed module's
-SHA-256 and a successful exploit regression from the exact image profile.
+deletion), CVE-2026-103995 (HTTP response framing), CVE-2026-147483 (conflicting response
+lengths) and CVE-2026-16052 (cookie attribute injection). Each assessment binds the corresponding installed module's
+SHA-256 and its verification evidence from the exact image profile.
 Missing or changed proof fails. The summary distinguishes verified backport
 matches from restricted-profile dispositions.
 The probe source, Dockerfile, image identity, assessment expiry and all normal

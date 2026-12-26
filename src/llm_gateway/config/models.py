@@ -370,6 +370,14 @@ class AliasConfig(Contract):
 
     _valid_model = field_validator("upstream_model")(validate_upstream)
 
+    @field_validator("capabilities", mode="before")
+    @classmethod
+    def read_legacy_image_capability(cls, value, info: ValidationInfo):
+        if info.context and info.context.get("legacy_snapshot") and isinstance(value, list):
+            # Early image deployments stored a separate JPEG flag in v6 snapshots.
+            return [capability for capability in value if capability != "inline_jpeg"]
+        return value
+
     @model_validator(mode="after")
     def operation_limits(self, info: ValidationInfo):
         if info.context and info.context.get("legacy_snapshot"):

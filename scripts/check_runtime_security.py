@@ -108,6 +108,8 @@ def cookie_attributes_regression():
 
 def runtime_security():
     import hashlib
+    import sqlite3
+    from contextlib import closing
     from http import client, cookiejar, cookies
     from pathlib import Path
 
@@ -118,7 +120,7 @@ def runtime_security():
             cookiejar,
             "59776649d6074a9bf6512e25b601f7318c0eeb43f14393e161fa1c401953b3a1",
         ),
-        ("http_client", client, "49c6ad24d743d0c4b4535a639b96bea18310ee23e0f3f38bf24f3b28903525d0"),
+        ("http_client", client, "351e99200debf21461f8112e3143535dd59cb07c721226012246936b19aa9656"),
         (
             "http_cookies",
             cookies,
@@ -169,11 +171,27 @@ def runtime_security():
         "/usr/bin/passwd",
         "/usr/sbin/useradd",
         "/usr/bin/infocmp",
+        "/usr/bin/sqlite3",
     ):
         if Path(path).exists():
             raise ValueError("removed runtime executable still exists")
+    with closing(sqlite3.connect(":memory:")) as ledger:
+        sqlite_version = ledger.execute("SELECT sqlite_version()").fetchone()[0]
+        sqlite_options = sorted(row[0] for row in ledger.execute("PRAGMA compile_options"))
+        modules = {row[0] for row in ledger.execute("PRAGMA module_list")}
+        if sqlite_version != "3.55.0" or installed.get("libsqlite3-0") != "3.55.0-0+gateway1":
+            raise ValueError("unreviewed SQLite runtime")
+        if modules & {"fts3", "fts4", "fts5", "fts5vocab", "rtree", "rtree_i32", "zipfile"}:
+            raise ValueError("unexpected SQLite virtual table module")
+        if "ENABLE_SESSION" in sqlite_options:
+            raise ValueError("SQLite changeset support is present")
+        if ledger.execute("PRAGMA trusted_schema").fetchone() != (0,):
+            raise ValueError("SQLite trusted schema must default to off")
     return {
         **hashes,
+        "http_conflicting_lengths_backport_verified": True,
+        "sqlite_version": sqlite_version,
+        "sqlite_compile_options": sqlite_options,
         "cookie_policy_regression_passed": True,
         "http_framing_regression_passed": True,
         "cookie_attributes_regression_passed": True,

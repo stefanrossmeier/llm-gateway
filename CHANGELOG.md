@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0a11 — 2026-12-26
+
+- Update SQLite to upstream 3.55.0 and ship the ledger library without optional full-text, R-Tree or session modules.
+- Install the reviewed CPython 3.12 fix for conflicting HTTP response lengths.
+- Report verified dispositions separately from unresolved findings and validate release evidence against its pinned source.
+- Require canonical base64 for opt-in inline chat images.
+
 ## Unreleased
 
 - Enable bounded inline chat images per model alias through configuration. Text-only

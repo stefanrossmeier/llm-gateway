@@ -15,7 +15,7 @@ def check(root):
         (
             path
             for path in evidence.glob("dependency-review-*.json")
-            if re.fullmatch(r"dependency-review-\d{4}-\d{2}-\d{2}\.json", path.name)
+            if re.fullmatch(r"dependency-review-\d{4}-\d{2}-\d{2}(?:-a\d+)?\.json", path.name)
         ),
         key=lambda path: path.name,
         reverse=True,
