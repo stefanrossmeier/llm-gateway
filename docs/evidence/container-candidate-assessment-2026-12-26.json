@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "release_applicability_approved": true,
-  "reviewed_by": "Owner-approved restricted-profile dispositions for the 2026-12-26 renewal: CVE-2026-119586, CVE-2026-154739, CVE-2026-154740, CVE-2026-120664, and CVE-2026-159452; recorded by GitHub Copilot CLI.",
-  "reviewed_at": "2026-12-26T10:29:59.102+00:00",
-  "expires_at": "2027-01-08T10:29:59Z",
-  "candidate_source_commit": "ca3a9eb6c3e5d22bdc93875425fdf063a1ef5458",
+  "reviewed_by": "v0.1.0a10 republish; owner-approved restricted-profile dispositions for the 2026-12-26 renewal: CVE-2026-119586, CVE-2026-154739, CVE-2026-154740, CVE-2026-120664, and CVE-2026-159452; recorded by GitHub Copilot CLI.",
+  "reviewed_at": "2026-12-26T11:18:01Z",
+  "expires_at": "2027-01-08T11:18:01Z",
+  "candidate_source_commit": "15192c4449915cc76cd06f4dff1b88b99ed6351d",
   "scanner_version": "0.121.3",
   "scanner_policy_sha256": "e43efdc967ef749a229fb21574c143a0d6e1747b23b670f8ac2e2151d87a02d6",
   "distro": {
@@ -42,7 +42,7 @@
           ]
         }
       ],
-      "authored_source_sha256": "741d42d3022c9cad0b45ef8c9442982003338877e7e96faf2dd864ea1b8f06d3",
+      "authored_source_sha256": "19604d672ad669644ef25265bdae59da0e1ec27fae2c234bb8f9061b5fb63b06",
       "authored_source_files": 55,
       "architecture": "x86_64",
       "python_version": "3.12.16",
@@ -169,9 +169,9 @@
       "effective_capabilities": "0000000000000000",
       "no_new_privileges": true,
       "read_only_root": true,
-      "resolved_container_image": "sha256:5e0e6b4edf1d414b5f92eaa3bebdcc13f0193ba2e62001365bd0e37511a5a328",
-      "platform_manifest_digest": "sha256:5e0e6b4edf1d414b5f92eaa3bebdcc13f0193ba2e62001365bd0e37511a5a328",
-      "image_runtime_identity_sha256": "41ebf1c2403822de5899ead080151c4fc8312892f736543cc15f9693294ba01b",
+      "resolved_container_image": "sha256:35d1c3f55db3906a9514fe36915bf3db64649f1361c83a441d49b73910f779b1",
+      "platform_manifest_digest": "sha256:35d1c3f55db3906a9514fe36915bf3db64649f1361c83a441d49b73910f779b1",
+      "image_runtime_identity_sha256": "f4a8645e7bc5932056048a886b4aa9ead305d646de8af10f22770a37249e8077",
       "inference_performed": false,
       "source_fixture_sha256": "25ad41ec762a2aa2f87519ba707f051eb7dc33b0bf0fee4275b508b70f0c462d",
       "applicability_approved": false
@@ -205,7 +205,7 @@
           ]
         }
       ],
-      "authored_source_sha256": "741d42d3022c9cad0b45ef8c9442982003338877e7e96faf2dd864ea1b8f06d3",
+      "authored_source_sha256": "19604d672ad669644ef25265bdae59da0e1ec27fae2c234bb8f9061b5fb63b06",
       "authored_source_files": 55,
       "architecture": "aarch64",
       "python_version": "3.12.16",
@@ -332,9 +332,9 @@
       "effective_capabilities": "0000000000000000",
       "no_new_privileges": true,
       "read_only_root": true,
-      "resolved_container_image": "sha256:4b4a66a10cc99c499f3eef1d4092b11b0ea60a74ec924860cd3bfe167397821a",
-      "platform_manifest_digest": "sha256:4b4a66a10cc99c499f3eef1d4092b11b0ea60a74ec924860cd3bfe167397821a",
-      "image_runtime_identity_sha256": "9334ee5e8971bd95c4b5d982db520867618d9b4cc3282efde8a0c736e4430473",
+      "resolved_container_image": "sha256:2dfe822bc0db68e9c9b1ea6bd9b1060fd7496b610d21b67d4e7688c4ccc1b010",
+      "platform_manifest_digest": "sha256:2dfe822bc0db68e9c9b1ea6bd9b1060fd7496b610d21b67d4e7688c4ccc1b010",
+      "image_runtime_identity_sha256": "497f9b5842fcccf249f25562881c7cbf17feff699c5d5ead0916f6f661d2e03d",
       "inference_performed": false,
       "source_fixture_sha256": "25ad41ec762a2aa2f87519ba707f051eb7dc33b0bf0fee4275b508b70f0c462d",
       "applicability_approved": false
@@ -345,7 +345,7 @@
     ".github/workflows/security.yml": "e641095c8349ba4f1aa19d0256fd61e535401366c0769ec8f7aa29a0580c7771",
     "Dockerfile": "ea69ac3df997663a815fa2f791a55c1431ddf49b838074916d3457939763b01c",
     "LICENSE": "56abc925eb23fef5d290185b5692f4431210a25df02e0eed68e141d86bac11f1",
-    "README.md": "4d9cfc57852bd0d96a6478c9482f4289510c05830bd2120a0aa8e1befd7330fa",
+    "README.md": "d46bec29a938c28a9fdb81455f2daa8a616d77458eb47fcdaae1ebaa91ee96bc",
     "deploy/compose.tcp.yaml": "e7ec782e35cf5c9eb94973a95c0cb84be04133927f056ffdee3c3e546236493e",
     "deploy/compose.yaml": "bb7283fdf0206de72daf8e50b374a582f2630a39e8f9f59e06a11615016d8349",
     "deploy/install_security_updates.sh": "7a9d9c5720359f66db9c4309da719a82b6ba4105e06a5fd29c921ad0dcd511e7",
@@ -380,15 +380,15 @@
     "docs/evidence/container-source-assessments-2026-11-11.json": "e2765042e70b862f08c82a3811dfaf1b31c3b7a9467dcecaf4e510154488ca7e",
     "docs/evidence/dependency-review-2026-11-22.json": "f94f55fb71d7d210389db2136cadc639e522d784f865a7afd73bcc476bb5335f",
     "docs/evidence/dependency-review-2026-11-25.json": "bacc7ead89ceafe0c336f60cabc43acdb8f912e905cc0e9ddf01800f11bb991f",
-    "docs/evidence/dependency-review-2026-12-26.json": "ec96bdac982321214172b6c6df6da789eb8af8c89755c40480540689f9ba2ff9",
+    "docs/evidence/dependency-review-2026-12-26.json": "a6cc3238126a861cfb0c00f4de17ddb8df70bba71dc7249ae77c1dda28c8d055",
     "docs/evidence/native-source-review-2026-11-11.json": "cd66e215da34c26662de65c1bbc6a429d40d9a4498e085751814ac3ee20ef1f1",
     "examples/free-chat/compose.yaml": "8f2fd44427b09b4b4c9b5082d2dc2aea4e8c86ea6e93a4d863cecbfac46353a3",
     "examples/free-chat/demo.py": "2218a494a94e2f803e6a335a5e273349da6a122bc62e3cfe28a1611a955a67c5",
     "examples/free-chat/gateway/models/kilo-auto-free.yaml": "bcdb867e4559d87eedc482c17ac1c713793f21a99d7cfcfe45df7df9742f48ba",
     "examples/free-chat/gateway/project.yaml": "443512d60de93e00d542d295c430809673b3d0f5f3b29d805504b86f12ec7c2a",
     "examples/free-chat/gateway/providers/kilo.yaml": "70f304d26cc4fcc70f12b220cb2d1b35d1992b46b86c0daf22680fa74b31c20b",
-    "examples/free-chat/prepare.py": "0c287416ed5af52ea94a2980722e41aaeaa2a1cb929fd17f2e347b863457ec4d",
-    "pyproject.toml": "12d3277f4fd2ab7e7ae65fd827e84cf059e15eb4429ed836e58bc50301cc78c8",
+    "examples/free-chat/prepare.py": "729f47f9071c09893bf3c6f2ed6cb45defe3ce9d279e76537386156fa7f9373e",
+    "pyproject.toml": "c5a6ce7074375c4cb67f45454655f8bf79445663a95172a1dcdd69738a860528",
     "scripts/check_image_advisories.py": "f9f8c2cb1edc65297013527700233eabe4d0b58748138bacecde9d32fdde1603",
     "scripts/check_release_assets.py": "662a64116776d099f09e770d6d875627a65e52f3d849406ad2b880a8a9a84c81",
     "scripts/check_runtime_security.py": "c86943a25190547e5160751754f23fe17b61dae9cb04e7e11b047a2364d02943",
@@ -400,7 +400,7 @@
     "tests/offline/test_monitored_release_selection.py": "e16b44fec228e09b301421e6c3c68d1cfb202f618ace766a631a4a47241d787f",
     "tests/offline/test_provider_runtime.py": "25ad41ec762a2aa2f87519ba707f051eb7dc33b0bf0fee4275b508b70f0c462d",
     "tests/offline/test_released_monitor.py": "38b1ecb5287ec234237d6ca38b14c28f4db23defe4d94a668aa05cf9bc92b979",
-    "uv.lock": "25d0a5faca10bdd0af56ea30672da21e455e5009732d93d61f893ea2ee78e032"
+    "uv.lock": "37c64261b04d0a2bfc3538f95b6557ec32ad0976d134b1fc5b63ae0128bb809a"
   },
   "findings": [
     {

@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "repository": "stefanrossmeier/llm-gateway",
+  "tag": "v0.1.0a10",
+  "source_commit": "15192c4449915cc76cd06f4dff1b88b99ed6351d",
+  "authored_source_sha256": "19604d672ad669644ef25265bdae59da0e1ec27fae2c234bb8f9061b5fb63b06",
+  "platforms": {
+    "arm64": {
+      "image": "image-arm64.tar",
+      "profile": "native-profile-arm64.json",
+      "sbom": "sbom-arm64.cdx.json",
+      "original_scan": "advisories-arm64.json"
+    },
+    "amd64": {
+      "image": "image-amd64.tar",
+      "profile": "native-profile-amd64.json",
+      "sbom": "sbom-amd64.cdx.json",
+      "original_scan": "advisories-amd64.json"
+    }
+  },
+  "assets": {
+    "LICENSE.txt": {
+      "sha256": "56abc925eb23fef5d290185b5692f4431210a25df02e0eed68e141d86bac11f1",
+      "size": 1073
+    },
+    "PROVIDER_CONFIG_REVIEW_2026-11-25.md": {
+      "sha256": "9c8377e509db9282c7b56c8826cabb01df16fd342784972933dce47f55ef3731",
+      "size": 3995
+    },
+    "advisories-amd64.json": {
+      "sha256": "ac2d77881218777eec54ebb5ff4de978fcd7d796048a9e050ceedd09702be9b3",
+      "size": 726075
+    },
+    "advisories-arm64.json": {
+      "sha256": "482ff29b2eff16a34de6bedd86ff4891593138ac8b082ad79fd7386738510fc1",
+      "size": 726081
+    },
+    "container-candidate-assessment-2026-12-26.json": {
+      "sha256": "7108d0ed33ad4ade64e97633f119bed8645e1d0b634890708d05f446ffeaeda7",
+      "size": 63531
+    },
+    "coverage-summary.json": {
+      "sha256": "11fd19da5dcc612672760dab43a5033ed090f199852896620326471f7b79845f",
+      "size": 460889
+    },
+    "dependency-review-2026-12-26.json": {
+      "sha256": "a6cc3238126a861cfb0c00f4de17ddb8df70bba71dc7249ae77c1dda28c8d055",
+      "size": 84293
+    },
+    "image-amd64.tar": {
+      "sha256": "1d1d2ead92cec67e8131d20730666c5bd5527cfb9c0b67626dfb9fe3298e77b6",
+      "size": 132018688
+    },
+    "image-arm64.tar": {
+      "sha256": "167f6771d0702a8fd75c718669242046678e966e4921ed88a5ec26d47cf4fb84",
+      "size": 131807232
+    },
+    "llm_gateway-0.1.0a10-py3-none-any.whl": {
+      "sha256": "3fe59310bb265d394007c9487e646a56840d91e7cc28c71c24c82a8438a3ad69",
+      "size": 118656
+    },
+    "native-profile-amd64.json": {
+      "sha256": "330afd59433cc227a430a83382421ddf9c4513082df1721d83af11394e298a15",
+      "size": 5538
+    },
+    "native-profile-arm64.json": {
+      "sha256": "b2a88dca8384b04ac4b6d0be2f81f63c95285d76d799c9e559a30fcdc146d2a9",
+      "size": 5544
+    },
+    "provenance.json": {
+      "sha256": "6d507da623906408a7926f728614b400b8d3574b1726e7df3bec2d61e8dd0600",
+      "size": 1215
+    },
+    "requirements-client.txt": {
+      "sha256": "e439e10cfac33dee8b86ace7adfcb0f3d080d692921f935ab3a1641cef68ef3c",
+      "size": 6404
+    },
+    "requirements-service.txt": {
+      "sha256": "db513488be6d5659af2346a3f9b8f04ea707515a1314e218d6c2eb9938d5251e",
+      "size": 56822
+    },
+    "sbom-amd64.cdx.json": {
+      "sha256": "9ea0a7e79a6aae8aaf93477fce3f5d8025076f3eb315296ecd64d7be619e2d74",
+      "size": 866871
+    },
+    "sbom-arm64.cdx.json": {
+      "sha256": "f2642363fdfdb4287f8f4906725bdeb1ede4d04c7c5f697d51a6faccb31897e7",
+      "size": 867241
+    },
+    "uv.lock": {
+      "sha256": "37c64261b04d0a2bfc3538f95b6557ec32ad0976d134b1fc5b63ae0128bb809a",
+      "size": 237043
+    }
+  }
+}
