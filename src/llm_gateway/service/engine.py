@@ -13,6 +13,7 @@ from llm_gateway.config.models import CAPABILITY_REVISION, PrincipalConfig
 from llm_gateway.config.registry import ConfigRegistry
 from llm_gateway.contracts import (
     AttemptReceipt,
+    ChatInput,
     InferenceResult,
     ModelIdentity,
     SafeError,
@@ -314,6 +315,7 @@ class Engine:
         if not created:
             return self.lookup(authority, request.request_id)
         config, alias = snapshot.config, snapshot.config.aliases[request.alias]
+        image_request = isinstance(request.input, ChatInput) and bool(request.input.images)
         deadline = time.monotonic() + max(
             0, (datetime.fromisoformat(row["deadline_at"]) - datetime.now(UTC)).total_seconds()
         )
@@ -570,7 +572,12 @@ class Engine:
                 else:
                     status = "unavailable"
                 self.ledger.settle(authority.project, attempt, status=status, **evidence)
-                if failure and failure.diagnostic and config.evidence_policy.retain_results:
+                if (
+                    failure
+                    and failure.diagnostic
+                    and config.evidence_policy.retain_results
+                    and not image_request
+                ):
                     try:
                         retain_diagnostic(
                             self.store.root,

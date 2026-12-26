@@ -851,6 +851,17 @@
             ],
             "default": null,
             "title": "Operation Policy Ref"
+          },
+          "image_input": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageInputPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -1291,6 +1302,60 @@
         "title": "GenerationOptions",
         "type": "object"
       },
+      "ImageInputPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "media_types": {
+            "items": {
+              "enum": [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Media Types",
+            "type": "array"
+          },
+          "max_images": {
+            "default": 1,
+            "maximum": 8,
+            "minimum": 1,
+            "title": "Max Images",
+            "type": "integer"
+          },
+          "max_bytes_per_image": {
+            "default": 262144,
+            "maximum": 4194304,
+            "minimum": 1,
+            "title": "Max Bytes Per Image",
+            "type": "integer"
+          },
+          "max_tokens_per_image": {
+            "exclusiveMinimum": 0,
+            "title": "Max Tokens Per Image",
+            "type": "integer"
+          },
+          "openrouter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OpenRouterImageRouting"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "max_tokens_per_image"
+        ],
+        "title": "ImageInputPolicy",
+        "type": "object"
+      },
       "ModelLimits": {
         "additionalProperties": false,
         "properties": {
@@ -1385,6 +1450,41 @@
           "max_concurrency"
         ],
         "title": "ModelLimits",
+        "type": "object"
+      },
+      "OpenRouterImageRouting": {
+        "additionalProperties": false,
+        "properties": {
+          "only": {
+            "items": {
+              "pattern": "^[a-z0-9][a-z0-9._/-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Only",
+            "type": "array"
+          },
+          "zdr": {
+            "default": false,
+            "title": "Zdr",
+            "type": "boolean"
+          },
+          "data_collection": {
+            "default": "deny",
+            "enum": [
+              "allow",
+              "deny"
+            ],
+            "title": "Data Collection",
+            "type": "string"
+          },
+          "disable_reasoning": {
+            "default": false,
+            "title": "Disable Reasoning",
+            "type": "boolean"
+          }
+        },
+        "title": "OpenRouterImageRouting",
         "type": "object"
       },
       "PricingConfig": {
@@ -2106,7 +2206,7 @@
           },
           "messages": {
             "items": {
-              "$ref": "#/components/schemas/Message"
+              "$ref": "#/components/schemas/ChatMessage"
             },
             "maxItems": 1000,
             "minItems": 1,
@@ -2181,6 +2281,75 @@
           "messages"
         ],
         "title": "ChatInput",
+        "type": "object"
+      },
+      "ChatMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "enum": [
+              "system",
+              "developer",
+              "user",
+              "assistant",
+              "tool"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TextPart"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ImagePart"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
+          "tool_call_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Tool Call Id"
+          },
+          "tool_calls": {
+            "items": {
+              "$ref": "#/components/schemas/MessageToolCall"
+            },
+            "maxItems": 128,
+            "title": "Tool Calls",
+            "type": "array"
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "ChatMessage",
         "type": "object"
       },
       "DecisionsInput": {
@@ -2396,6 +2565,41 @@
           "parameters"
         ],
         "title": "FunctionTool",
+        "type": "object"
+      },
+      "ImagePart": {
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "image_url",
+            "title": "Type",
+            "type": "string"
+          },
+          "image_url": {
+            "$ref": "#/components/schemas/InlineImage"
+          }
+        },
+        "required": [
+          "type",
+          "image_url"
+        ],
+        "title": "ImagePart",
+        "type": "object"
+      },
+      "InlineImage": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "maxLength": 5592431,
+            "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "InlineImage",
         "type": "object"
       },
       "JsonValue": {},
@@ -3998,7 +4202,7 @@
           },
           "messages": {
             "items": {
-              "$ref": "#/components/schemas/Message"
+              "$ref": "#/components/schemas/ChatMessage"
             },
             "title": "Messages",
             "type": "array"
@@ -4169,7 +4373,7 @@
           },
           "messages": {
             "items": {
-              "$ref": "#/components/schemas/Message"
+              "$ref": "#/components/schemas/ChatMessage"
             },
             "title": "Messages",
             "type": "array"

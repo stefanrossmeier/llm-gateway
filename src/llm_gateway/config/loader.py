@@ -128,6 +128,7 @@ class ConfigSnapshot:
             "litellm-1.109.0/gateway-v3",
             "litellm-1.109.0/gateway-v4",
             "litellm-1.109.0/gateway-v5",
+            "litellm-1.109.0/gateway-v6",
         }:
             raise ConfigError("snapshot_capability_unavailable")
         return ProjectConfig.model_validate_json(
@@ -331,6 +332,12 @@ def load_project_config(
             "credential",
             "generation",
             "attempt_policy",
+            "image_input",
+            "media_types",
+            "max_images",
+            "max_bytes_per_image",
+            "max_tokens_per_image",
+            "openrouter",
             "upstream_model",
         }
         locations = [

@@ -1,5 +1,6 @@
 """Versioned public contracts; no service/provider imports or permissive kwargs."""
 
+import base64
 import json
 from datetime import date
 from typing import Annotated, Literal
@@ -34,6 +35,9 @@ Alias = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_
 XHandle = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_]+$")]
 Operation = Literal["chat", "responses", "decisions", "x_search", "embeddings"]
 JsonObject = dict[str, JsonValue]
+ImageMediaType = Literal["image/jpeg", "image/png", "image/webp"]
+MAX_INLINE_IMAGE_BYTES = 4 * 1024 * 1024
+MAX_INLINE_IMAGES = 8
 
 
 class Contract(BaseModel):
@@ -94,6 +98,69 @@ class Message(Contract):
         return self
 
 
+class InlineImage(Contract):
+    url: str = Field(
+        max_length=4 * ((MAX_INLINE_IMAGE_BYTES + 2) // 3) + len("data:image/webp;base64,"),
+        pattern=r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$",
+        repr=False,
+    )
+
+    @field_validator("url")
+    @classmethod
+    def validate_inline_image(cls, value):
+        header, encoded = value.split(",", 1)
+        try:
+            image = base64.b64decode(encoded, validate=True)
+        except ValueError:
+            raise ValueError("invalid inline image encoding") from None
+        if not image or len(image) > MAX_INLINE_IMAGE_BYTES:
+            raise ValueError("inline image exceeds the byte limit")
+        media = header.removeprefix("data:").removesuffix(";base64")
+        signatures = {"image/jpeg": b"\xff\xd8\xff", "image/png": b"\x89PNG\r\n\x1a\n"}
+        if media == "image/webp":
+            matching = image.startswith(b"RIFF") and image[8:12] == b"WEBP"
+        else:
+            matching = image.startswith(signatures[media])
+        if not matching:
+            raise ValueError("inline image signature does not match the media type")
+        return value
+
+    @property
+    def media_type(self) -> str:
+        return self.url[5 : self.url.index(";")]
+
+    @property
+    def byte_length(self) -> int:
+        encoded = self.url.partition(",")[2]
+        return len(encoded) // 4 * 3 - (len(encoded) - len(encoded.rstrip("=")))
+
+
+class ImagePart(Contract):
+    type: Literal["image_url"]
+    image_url: InlineImage
+
+
+class ChatMessage(Message):
+    content: str | list[TextPart | ImagePart] | None
+
+    @model_validator(mode="before")
+    @classmethod
+    def from_text_message(cls, value):
+        if isinstance(value, Message) and not isinstance(value, cls):
+            return value.model_dump(mode="json", include=set(Message.model_fields))
+        return value
+
+    @model_validator(mode="after")
+    def image_role(self):
+        if (
+            self.role != "user"
+            and isinstance(self.content, list)
+            and any(isinstance(part, ImagePart) for part in self.content)
+        ):
+            raise ValueError("images require a user message")
+        return self
+
+
 class FunctionResultInput(Contract):
     type: Literal["function_call_output"] = "function_call_output"
     call_id: Identifier
@@ -127,7 +194,7 @@ class FunctionChoice(Contract):
 
 class ChatInput(Contract):
     kind: Literal["chat"] = "chat"
-    messages: list[Message] = Field(min_length=1, max_length=1000)
+    messages: list[ChatMessage] = Field(min_length=1, max_length=1000)
     response_format: Literal["text", "json_object", "json_schema"] = "text"
     response_schema: JsonObject | None = None
     schema_name: Alias = "gateway_response"
@@ -137,11 +204,23 @@ class ChatInput(Contract):
 
     @model_validator(mode="after")
     def document_schema(self):
+        if len(self.images) > MAX_INLINE_IMAGES:
+            raise ValueError("too many inline images")
         if self.response_format == "json_schema" and self.response_schema is None:
             raise ValueError("json_schema format requires response_schema")
         if self.response_schema is not None:
             validate_json_tree(self.response_schema, schema=True)
         return self
+
+    @property
+    def images(self) -> list[InlineImage]:
+        return [
+            part.image_url
+            for message in self.messages
+            if isinstance(message.content, list)
+            for part in message.content
+            if isinstance(part, ImagePart)
+        ]
 
 
 class ResponsesInput(Contract):

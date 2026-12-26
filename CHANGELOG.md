@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Enable bounded inline chat images per model alias through configuration. Text-only
+  aliases stay the default, and image-bearing requests keep receipts without content
+  retention.
+
 ## 0.1.0a10 — 2026-12-26
 
 - Republish the v0.1.0a9 renewal evidence from a source commit that includes all

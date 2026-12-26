@@ -72,7 +72,8 @@ def message_dict(message: Message, *, responses: bool = False) -> dict:
         data.pop("tool_calls", None)
     if isinstance(data.get("content"), list):
         for part in data["content"]:
-            part["type"] = "input_text" if responses else "text"
+            if part["type"] != "image_url":
+                part["type"] = "input_text" if responses else "text"
     return data
 
 
@@ -126,6 +127,49 @@ class PreparedCall:
         return json.loads(self.body_json)
 
 
+def image_token_bound(data: InferenceInput, alias: AliasConfig) -> int:
+    images = data.images if isinstance(data, ChatInput) else []
+    if not images:
+        return 0
+    policy = alias.image_input
+    if policy is None:
+        raise PreparationError("image_input_not_granted")
+    if len(images) > policy.max_images:
+        raise PreparationError("image_count_limit")
+    for image in images:
+        if image.media_type not in policy.media_types:
+            raise PreparationError("image_media_type_not_granted")
+        if image.byte_length > policy.max_bytes_per_image:
+            raise PreparationError("image_size_limit")
+    return len(images) * policy.max_tokens_per_image
+
+
+def openrouter_parameters(alias: AliasConfig, operation_policy, *, image_request: bool) -> dict:
+    routing = {"allow_fallbacks": False, "require_parameters": True}
+    if isinstance(operation_policy, XSearchPolicy):
+        routing["order"] = operation_policy.provider_order
+    extra = {"provider": routing}
+    if image_request:
+        policy = alias.image_input.openrouter
+        if policy:
+            routing.update(data_collection=policy.data_collection, zdr=policy.zdr)
+            if policy.only:
+                routing["only"] = policy.only
+            if policy.disable_reasoning:
+                extra["reasoning"] = {"enabled": False}
+        pricing = alias.pricing
+        if (
+            pricing
+            and pricing.input_usd_per_token is not None
+            and pricing.output_usd_per_token is not None
+        ):
+            routing["max_price"] = {
+                "prompt": float(pricing.input_usd_per_token * 1_000_000),
+                "completion": float(pricing.output_usd_per_token * 1_000_000),
+            }
+    return extra
+
+
 def prepare(
     alias: AliasConfig,
     provider: ProviderConfig,
@@ -135,7 +179,8 @@ def prepare(
     caller_limits: CallerLimits | None = None,
 ) -> PreparedCall:
     try:
-        validate_provider_model(provider.kind, alias.upstream_model)
+        kind = "openrouter" if alias.image_input and provider.is_openrouter else provider.kind
+        validate_provider_model(kind, alias.upstream_model)
     except ValueError:
         raise PreparationError("implicit_web_search_variant_forbidden") from None
     try:
@@ -149,6 +194,9 @@ def prepare(
         or alias.operation not in provider.operations
     ):
         raise PreparationError("operation_route_mismatch")
+    image_tokens = image_token_bound(data, alias)
+    if image_tokens and alias.image_input.openrouter and not provider.is_openrouter:
+        raise PreparationError("image_routing_provider_mismatch")
     limits = caller_limits or CallerLimits()
     if alias.operation == "decisions" and limits.max_output_tokens is not None:
         raise PreparationError("decision_output_limit_unsupported")
@@ -361,13 +409,13 @@ def prepare(
                 }
             },
         )
-    if provider.kind == "openrouter":
-        routing = {"allow_fallbacks": False, "require_parameters": True}
-        if isinstance(operation_policy, XSearchPolicy):
-            routing["order"] = operation_policy.provider_order
-        # Embeddings/Decisions accept only their declared API parameter sets.
-        if alias.operation in {"chat", "responses", "x_search"}:
-            body["extra_body"] = {"provider": routing}
+    # Embeddings/Decisions accept only their declared API parameter sets.
+    if provider.kind == "openrouter" and alias.operation in {"chat", "responses", "x_search"}:
+        body["extra_body"] = openrouter_parameters(
+            alias, operation_policy, image_request=bool(image_tokens)
+        )
+    elif image_tokens and provider.is_openrouter:
+        body.update(openrouter_parameters(alias, operation_policy, image_request=True))
     text = json.dumps(
         body, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False
     )
@@ -381,7 +429,7 @@ def prepare(
     if isinstance(data, EmbeddingsInput):
         count = len(data.input)
     wire_limit = len(text.encode()) + 64
-    bound = wire_limit + framing * count
+    bound = wire_limit + framing * count + image_tokens
     if isinstance(data, DecisionsInput):
         count = len(data.questions)
         wire_limit = 2 * len(text.encode())

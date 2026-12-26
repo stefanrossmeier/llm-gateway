@@ -4,7 +4,7 @@ from datetime import datetime
 
 from pydantic import Field
 
-from llm_gateway.contracts import Message
+from llm_gateway.contracts import ChatMessage
 from llm_gateway.contracts.models import Alias, Contract, Identifier, JsonObject
 from llm_gateway.contracts.money import Usd
 
@@ -21,7 +21,7 @@ class DashboardChat(Contract):
     purpose: Identifier
     profile: Identifier
     run_id: Identifier | None = None
-    messages: list[Message]
+    messages: list[ChatMessage]
     response_schema_name: Alias
     response_schema: JsonObject
 
@@ -31,7 +31,7 @@ class SafeplaneChat(Contract):
     workflow_id: Identifier
     model_profile: Identifier = "default"
     stage_id: Identifier | None = None
-    messages: list[Message]
+    messages: list[ChatMessage]
     session_id: Identifier
     run_id: Identifier | None = None
     turn: int = Field(ge=1)

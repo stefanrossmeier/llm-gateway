@@ -398,7 +398,8 @@ def create_app(
                     "provider_ref": profile.provider_ref,
                     "provider_kind": snapshot.config.providers[profile.provider_ref].kind,
                     "upstream_model": profile.upstream_model,
-                    "capabilities": profile.capabilities,
+                    "capabilities": profile.capabilities
+                    + (["image_input"] if profile.image_input else []),
                     "limits": profile.limits.model_dump(mode="json"),
                 }
                 for name, profile in snapshot.config.aliases.items()

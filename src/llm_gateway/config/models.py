@@ -17,10 +17,20 @@ from pydantic import (
     model_validator,
 )
 
-from llm_gateway.contracts.models import Alias, Contract, Identifier, Operation, XHandle
+from llm_gateway.contracts.models import (
+    MAX_INLINE_IMAGE_BYTES,
+    MAX_INLINE_IMAGES,
+    Alias,
+    Contract,
+    Identifier,
+    ImageMediaType,
+    Operation,
+    XHandle,
+)
 from llm_gateway.contracts.money import TokenCount, Usd
 
-CAPABILITY_REVISION = "litellm-1.109.0/gateway-v6"
+CAPABILITY_REVISION = "litellm-1.109.0/gateway-v7"
+OPENROUTER_API_BASE = "https://openrouter.ai/api/v1"
 OPERATION_CAPABILITIES = {
     "chat": {"plain_text", "json_object", "json_schema", "function_calls", "reasoning_effort"},
     "responses": {
@@ -195,6 +205,10 @@ class ProviderConfig(Contract):
             raise ValueError("anonymous authentication requires a credential-free chat adapter")
         return self
 
+    @property
+    def is_openrouter(self) -> bool:
+        return self.kind == "openrouter" or self.base_url == OPENROUTER_API_BASE
+
     def is_free_model(self, model: str) -> bool:
         return model in self.free_models or any(
             model.endswith(suffix) for suffix in self.free_model_suffixes
@@ -322,6 +336,25 @@ class AttemptPolicy(Contract):
     fallback_routes: list[FallbackRoute] = Field(default_factory=list, max_length=9)
 
 
+class OpenRouterImageRouting(Contract):
+    only: list[Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9._/-]{0,127}$")]] = Field(
+        default_factory=list, max_length=16
+    )
+    zdr: StrictBool = False
+    data_collection: Literal["allow", "deny"] = "deny"
+    disable_reasoning: StrictBool = False
+
+
+class ImageInputPolicy(Contract):
+    media_types: list[ImageMediaType] = Field(
+        default_factory=lambda: ["image/jpeg"], min_length=1, max_length=3
+    )
+    max_images: StrictInt = Field(default=1, ge=1, le=MAX_INLINE_IMAGES)
+    max_bytes_per_image: StrictInt = Field(default=256 * 1024, ge=1, le=MAX_INLINE_IMAGE_BYTES)
+    max_tokens_per_image: StrictInt = Field(gt=0)
+    openrouter: OpenRouterImageRouting | None = None
+
+
 class AliasConfig(Contract):
     provider_ref: Alias
     upstream_model: str = Field(min_length=1, max_length=256)
@@ -333,6 +366,7 @@ class AliasConfig(Contract):
     budget_policy_refs: list[Alias] = Field(default_factory=list)
     pricing: PricingConfig | None = None
     operation_policy_ref: Alias | None = None
+    image_input: ImageInputPolicy | None = None
 
     _valid_model = field_validator("upstream_model")(validate_upstream)
 
@@ -359,6 +393,18 @@ class AliasConfig(Contract):
             and self.attempt_policy.fallback_routes
         ):
             raise ValueError("unknown retries must retain the same model route")
+        if self.image_input is not None and (
+            self.operation != "chat"
+            or self.image_input.max_tokens_per_image >= self.limits.max_input_tokens
+        ):
+            raise ValueError("image input requires chat with room in the input token limit")
+        if (
+            self.image_input
+            and self.image_input.openrouter
+            and self.image_input.openrouter.disable_reasoning
+            and self.generation.reasoning_effort
+        ):
+            raise ValueError("image routing cannot disable and configure reasoning together")
         if not set(self.capabilities).issubset(OPERATION_CAPABILITIES[self.operation]):
             raise ValueError("operation does not support the configured capability")
         format_capability = {
@@ -498,7 +544,16 @@ class ProjectConfig(Contract):
             if profile.provider_ref not in self.providers:
                 raise ValueError("alias provider reference is unknown")
             provider = self.providers[profile.provider_ref]
-            validate_provider_model(provider.kind, profile.upstream_model)
+            validate_provider_model(
+                "openrouter" if profile.image_input and provider.is_openrouter else provider.kind,
+                profile.upstream_model,
+            )
+            if (
+                profile.image_input
+                and profile.image_input.openrouter
+                and not provider.is_openrouter
+            ):
+                raise ValueError("OpenRouter image routing requires an OpenRouter provider")
             if not provider.enabled:
                 raise ValueError("alias references disabled provider")
             if (
@@ -544,7 +599,18 @@ class ProjectConfig(Contract):
                 if fallback.provider_ref not in self.providers:
                     raise ValueError("fallback provider reference is unknown")
                 target = self.providers[fallback.provider_ref]
-                validate_provider_model(target.kind, fallback.upstream_model)
+                validate_provider_model(
+                    "openrouter" if profile.image_input and target.is_openrouter else target.kind,
+                    fallback.upstream_model,
+                )
+                if (
+                    profile.image_input
+                    and profile.image_input.openrouter
+                    and not target.is_openrouter
+                ):
+                    raise ValueError(
+                        "OpenRouter image routing requires OpenRouter fallback providers"
+                    )
                 if not target.enabled:
                     raise ValueError("fallback provider is disabled")
                 if profile.operation not in target.operations:
