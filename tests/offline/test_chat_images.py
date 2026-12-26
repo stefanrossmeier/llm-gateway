@@ -45,6 +45,7 @@ def message(url=PNG, *, role="user", count=1):
         "data:image/svg+xml;base64,PHN2Zz4=",
         "data:image/png;base64,AAAA",
         "data:image/png;base64,AAA===",
+        "data:image/jpeg;base64,/9j/=",
         PNG.replace("image/png", "image/jpeg"),
         PNG + "\n",
     ],
@@ -133,6 +134,16 @@ def test_provider_dispatch_preserves_image_and_reviewed_budget(kind):
     )
     assert runtime.invoke(prepared, provider).payload["choices"][0]["message"]["content"] == "ok"
     assert len(calls) == 1
+
+
+def test_old_jpeg_capability_is_readable_without_granting_new_image_calls():
+    config = synthetic_config()
+    config["aliases"]["summary"]["capabilities"].append("inline_jpeg")
+    with pytest.raises(ValidationError):
+        ProjectConfig.model_validate(config)
+    legacy = ProjectConfig.model_validate(config, context={"legacy_snapshot": True})
+    assert "inline_jpeg" not in legacy.aliases["summary"].capabilities
+    assert legacy.aliases["summary"].image_input is None
 
 
 def test_openrouter_image_settings_cannot_be_applied_to_another_provider():

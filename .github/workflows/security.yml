@@ -159,7 +159,11 @@ jobs:
                           summary.write(
                               f"### Released {architecture} image\n\n"
                               f"Policy: fixable High/Critical. Raw matches: {result['raw_matching_advisories']}. "
-                              f"Unfixed High/Critical (unresolved): {result['unfixed_high_critical']}. "
+                              f"Unreviewed unfixed High/Critical: {result['unfixed_high_critical']}. "
+                              f"Unfixed High/Critical with scoped dispositions: "
+                              f"{result['unfixed_high_critical_dispositioned']}. "
+                              f"Verified backports: {result.get('verified_backport_matches', 0)}. "
+                              f"Unreviewed matches across all severities: {result['unreviewed_matches']}. "
                               f"Fixable matches with existing scoped dispositions: "
                               f"{result['fixable_high_critical_dispositioned']}. No clean-image claim.\n")
               except (subprocess.SubprocessError, SystemExit) as error:

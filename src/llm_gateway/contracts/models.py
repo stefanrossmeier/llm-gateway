@@ -113,6 +113,8 @@ class InlineImage(Contract):
             image = base64.b64decode(encoded, validate=True)
         except ValueError:
             raise ValueError("invalid inline image encoding") from None
+        if base64.b64encode(image).decode("ascii") != encoded:
+            raise ValueError("invalid inline image encoding")
         if not image or len(image) > MAX_INLINE_IMAGE_BYTES:
             raise ValueError("inline image exceeds the byte limit")
         media = header.removeprefix("data:").removesuffix(";base64")

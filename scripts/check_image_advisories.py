@@ -250,6 +250,11 @@ def policy_matches(data, policy):
     return blocking
 
 
+def match_key(match):
+    item, advisory = match["artifact"], match["vulnerability"]
+    return advisory["namespace"], item["type"], item["name"], item["version"], advisory["id"]
+
+
 def reviewed(data, assessment, profile, *, root, now, supplement=None, policy="all"):
     if (
         assessment.get("schema_version") != 1
@@ -307,12 +312,13 @@ def reviewed(data, assessment, profile, *, root, now, supplement=None, policy="a
         reject("build/deployment evidence missing")
     for relative, expected_hash in approved_files.items():
         path = (root / relative).resolve()
-        if (
-            not path.is_relative_to(root.resolve())
-            or hashlib.sha256(path.read_bytes()).hexdigest() != expected_hash
-        ):
-            reject("reviewed build/source assessment changed")
-    allowed = set()
+        if not path.is_relative_to(root.resolve()):
+            reject("reviewed file outside source root")
+        if not path.is_file():
+            reject("reviewed file missing from pinned source: " + relative)
+        if hashlib.sha256(path.read_bytes()).hexdigest() != expected_hash:
+            reject("reviewed file hash mismatch: " + relative)
+    allowed = {}
     for finding in assessment["findings"]:
         document = "docs/evidence/" + finding["source_assessment"]
         if (
@@ -327,6 +333,10 @@ def reviewed(data, assessment, profile, *, root, now, supplement=None, policy="a
             fields = {
                 "CVE-2026-124249": ("cookiejar_sha256", "cookie_policy_regression_passed"),
                 "CVE-2026-103995": ("http_client_sha256", "http_framing_regression_passed"),
+                "CVE-2026-147483": (
+                    "http_client_sha256",
+                    "http_conflicting_lengths_backport_verified",
+                ),
                 "CVE-2026-16052": ("http_cookies_sha256", "cookie_attributes_regression_passed"),
             }.get(finding["id"], ("", ""))
             file_hash = proof.get(fields[0])
@@ -353,38 +363,17 @@ def reviewed(data, assessment, profile, *, root, now, supplement=None, policy="a
             )
             if key in allowed:
                 reject("duplicate disposition")
-            allowed.add(key)
+            allowed[key] = finding["disposition"]
     if supplement is not None:
         extra = supplemental_dispositions(supplement, assessment, now)
-        if allowed & extra:
+        if allowed.keys() & extra:
             reject("duplicate supplemental disposition")
-        allowed.update(extra)
-    unresolved = set()
-    for match in policy_matches(data, policy):
-        item, vulnerability = match["artifact"], match["vulnerability"]
-        key = (
-            vulnerability["namespace"],
-            item["type"],
-            item["name"],
-            item["version"],
-            vulnerability["id"],
-        )
-        if key not in allowed:
-            unresolved.add(key)
+        allowed.update(dict.fromkeys(extra, "not_affected_restricted_profile"))
+    unresolved = {match_key(match) for match in policy_matches(data, policy)} - allowed.keys()
     if unresolved:
         # Component identities only: never emit file contents or request/configuration data.
         reject("unreviewed component/advisory: " + json.dumps(sorted(unresolved)))
-    return sum(
-        (
-            match["vulnerability"]["namespace"],
-            match["artifact"]["type"],
-            match["artifact"]["name"],
-            match["artifact"]["version"],
-            match["vulnerability"]["id"],
-        )
-        in allowed
-        for match in data["matches"]
-    )
+    return allowed
 
 
 def check(
@@ -405,7 +394,7 @@ def check(
         validate_scan(data, now)
         if assessment is not None:
             approval = read_json(assessment)
-            dispositioned = reviewed(
+            approved = reviewed(
                 data,
                 approval,
                 read_json(profile),
@@ -414,33 +403,40 @@ def check(
                 supplement=supplement,
                 policy=policy,
             )
-            backport_ids = {
-                finding["id"]
-                for finding in approval["findings"]
-                if finding["disposition"] == "fixed_by_verified_backport"
-            }
-            backported = sum(m["vulnerability"]["id"] in backport_ids for m in matches)
+            dispositions = [approved.get(match_key(match)) for match in matches]
+            restricted = dispositions.count("not_affected_restricted_profile")
+            backported = dispositions.count("fixed_by_verified_backport")
             if policy == "fixable":
                 result = {
                     "policy": policy,
                     "raw_matching_advisories": len(matches),
-                    "restricted_profile_dispositions_verified": dispositioned - backported,
+                    "restricted_profile_dispositions_verified": restricted,
                     "fixable_high_critical_dispositioned": len(policy_matches(data, policy)),
-                    "unfixed_high_critical": sum(
-                        m["vulnerability"]["severity"] in {"High", "Critical"}
-                        and m["vulnerability"]["fix"]["state"] in {"not-fixed", "wont-fix"}
-                        and not m["vulnerability"]["fix"]["versions"]
-                        for m in matches
-                    ),
+                    "unfixed_high_critical": 0,
+                    "unfixed_high_critical_dispositioned": 0,
+                    "unreviewed_matches": dispositions.count(None),
                     "general_clean_scan_claim": False,
                 }
+                for match, disposition in zip(matches, dispositions, strict=True):
+                    advisory = match["vulnerability"]
+                    fix = advisory["fix"]
+                    if (
+                        advisory["severity"] in {"High", "Critical"}
+                        and fix["state"] in {"not-fixed", "wont-fix"}
+                        and not fix["versions"]
+                    ):
+                        label = "unfixed_high_critical"
+                        if disposition == "not_affected_restricted_profile":
+                            label = "unfixed_high_critical_dispositioned"
+                        if disposition != "fixed_by_verified_backport":
+                            result[label] += 1
                 if backported:
                     result["verified_backport_matches"] = backported
                 print(json.dumps(result))
                 return result
             result = {
                 "raw_matching_advisories": len(matches),
-                "restricted_profile_dispositions_verified": dispositioned - backported,
+                "restricted_profile_dispositions_verified": restricted,
                 "general_clean_scan_claim": False,
             }
             if backported:

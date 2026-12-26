@@ -529,8 +529,9 @@ def test_gate_reads_only_bounded_regular_evidence_files(tmp_path, kind):
 
 def test_fixable_policy_keeps_unfixed_and_lower_findings_visible(evidence, tmp_path, capsys):
     module, root, scan, assessment, profile = evidence
+    scan["matches"][0]["vulnerability"]["fix"] = {"state": "not-fixed", "versions": []}
     extra = copy.deepcopy(scan["matches"][0])
-    extra["vulnerability"].update(id="UNFIXED", fix={"state": "not-fixed", "versions": []})
+    extra["vulnerability"]["id"] = "UNFIXED"
     scan["matches"].append(extra)
     lower = copy.deepcopy(extra)
     lower["vulnerability"].update(
@@ -548,6 +549,8 @@ def test_fixable_policy_keeps_unfixed_and_lower_findings_visible(evidence, tmp_p
     assert result["raw_matching_advisories"] == 3
     assert result["restricted_profile_dispositions_verified"] == 1
     assert result["unfixed_high_critical"] == 1
+    assert result["unfixed_high_critical_dispositioned"] == 1
+    assert result["unreviewed_matches"] == 2
     extra["vulnerability"]["fix"] = {"state": "fixed", "versions": ["2"]}
     paths[0].write_text(json.dumps(scan))
     with pytest.raises(SystemExit, match="unreviewed component/advisory"):

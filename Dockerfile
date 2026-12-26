@@ -10,6 +10,13 @@ RUN uv sync --frozen --extra service --no-install-project --no-build \
     && uv sync --frozen --extra service --no-editable --no-build-isolation \
     && uv sync --frozen --extra service --no-dev --no-editable --no-build-isolation
 
+FROM python:3.12.16-slim-trixie@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b AS sqlite-build
+ADD --checksum=sha256:1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8 https://sqlite.org/2026/sqlite-autoconf-3550000.tar.gz /tmp/sqlite.tar.gz
+COPY deploy/build_sqlite.sh /tmp/build-sqlite.sh
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gcc libc6-dev \
+    && sh /tmp/build-sqlite.sh
+
 FROM python:3.12.16-slim-trixie@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
 LABEL org.opencontainers.image.source="https://github.com/stefanrossmeier/llm-gateway" \
       org.opencontainers.image.licenses="MIT" \
@@ -26,10 +33,13 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 # CPython's exact 3.12 backport of CVE-2026-124249; checksum fails closed.
 ADD --checksum=sha256:59776649d6074a9bf6512e25b601f7318c0eeb43f14393e161fa1c401953b3a1 --chmod=0644 https://raw.githubusercontent.com/python/cpython/c43d8adf46d7a73d9d8d4a671aa8d3f15467aca4/Lib/http/cookiejar.py /usr/local/lib/python3.12/http/cookiejar.py
-ADD --checksum=sha256:49c6ad24d743d0c4b4535a639b96bea18310ee23e0f3f38bf24f3b28903525d0 --chmod=0644 https://raw.githubusercontent.com/python/cpython/2b773edee99fcaa951b837e2dd75ddcd965b415f/Lib/http/client.py /usr/local/lib/python3.12/http/client.py
+ADD --checksum=sha256:351e99200debf21461f8112e3143535dd59cb07c721226012246936b19aa9656 --chmod=0644 https://raw.githubusercontent.com/miss-islington/cpython/1f07d5754a8d33b5ca9026a7449c50ff251159ca/Lib/http/client.py /usr/local/lib/python3.12/http/client.py
 ADD --checksum=sha256:ff4d9abd4fe9a01e74617547a9363d0f74e9d96cb0033a0e5eec30626ef387a5 --chmod=0644 https://raw.githubusercontent.com/python/cpython/f35432b25446370486b9c058eee1f5762f02373c/Lib/http/cookies.py /usr/local/lib/python3.12/http/cookies.py
 COPY deploy/install_security_updates.sh /tmp/install-security-updates.sh
 RUN sh /tmp/install-security-updates.sh && rm /tmp/install-security-updates.sh
+# Replace Debian's older runtime library with the restricted upstream build.
+COPY --from=sqlite-build /tmp/sqlite.deb /tmp/sqlite.deb
+RUN dpkg -i /tmp/sqlite.deb && rm /tmp/sqlite.deb
 RUN rm -rf /usr/local/lib/python3.12/site-packages/pip \
       /usr/local/lib/python3.12/site-packages/pip-*.dist-info \
       /usr/local/lib/python3.12/ensurepip /usr/local/bin/pip* \
