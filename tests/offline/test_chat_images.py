@@ -189,19 +189,6 @@ def test_api_keeps_image_opt_in_and_content_retention_separate(tmp_path):
             headers=auth(),
         )
         assert passed.status_code == 200 and len(provider.calls) == 1
-        provider.failure = ProviderFailure(
-            "provider_http_400",
-            dispatched=True,
-            diagnostic={"http_status": 400, "error": {"message": "image response excerpt"}},
-        )
-        failed = client.post(
-            "/v1/chat/completions",
-            json={"model": "vision", "request_id": "failed-image", **image_body},
-            headers=auth(),
-        )
-        assert failed.json()["error"]["code"] == "provider_http_400"
-        assert not list((engine.store.root / "diagnostics").glob("*.json"))
-        provider.failure = None
         replay = client.get("/v1/requests/enabled", headers=auth())
         assert replay.json()["provider_metadata"]["result_available"] is False
         text = client.post(
@@ -216,6 +203,18 @@ def test_api_keeps_image_opt_in_and_content_retention_separate(tmp_path):
             headers=auth(),
         )
         assert text.status_code == 200
+        provider.failure = ProviderFailure(
+            "provider_http_400",
+            dispatched=True,
+            diagnostic={"http_status": 400, "error": {"message": "image response excerpt"}},
+        )
+        failed = client.post(
+            "/v1/chat/completions",
+            json={"model": "vision", "request_id": "failed-image", **image_body},
+            headers=auth(),
+        )
+        assert failed.json()["error"]["code"] == "provider_http_400"
+        assert not list((engine.store.root / "diagnostics").glob("*.json"))
     with engine.store.connection() as conn:
         for table in ("retained_results", "retained_prompts"):
             assert [
