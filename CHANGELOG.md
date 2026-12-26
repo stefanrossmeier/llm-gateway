@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0a9 — 2026-12-26
+
+- Renew the restricted-profile review for the v0.1.0a8 evidence, recording four
+  owner-approved dispositions: CVE-2026-119586, CVE-2026-154739,
+  CVE-2026-154740 (`libsqlite3-0`), and CVE-2026-120664
+  (`libssl3t64`/`openssl`/`openssl-provider-legacy`). No code change.
+
 ## 0.1.0a8 — 2026-12-12
 
 - Remove unused login/PAM, Perl, mount, terminal and package-management runtime
