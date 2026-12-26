@@ -18,6 +18,14 @@ private Unix IPC authority. The generated [OpenAPI](api/openapi.json) and
 | `POST /v1/admin/reload` | Reload configured project path |
 | `POST /v1/admin/receipts/{id}/reconcile` | Reconcile verified billing evidence |
 
+Chat aliases may advertise `image_input` in the scoped `/v1/aliases` response.
+For an enabled alias, pass an `image_url` content part in a user message with
+`image_url.url` set to an inline `data:image/png;base64,⋯` value. JPEG and WebP
+can also be enabled in the alias policy. Mix image parts with ordinary text
+parts to describe the task. This applies to canonical chat calls and the chat
+compatibility endpoints. Image calls keep billing receipts for replay and skip
+content retention. See [the image policy](PROVIDERS.md#opt-in-chat-images).
+
 Compatibility inference routes include `/v1/chat`, `/v1/x-search`, `/chat`,
 `/decisions` and the restricted OpenAI-shaped chat/Responses/embedding wires.
 They delegate to the same authenticated admission/accounting pipeline. They do

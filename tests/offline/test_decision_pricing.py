@@ -147,6 +147,7 @@ def test_actual_sdk_pipeline_admits_input_only_decisions_with_estimated_receipt(
         "litellm-1.109.0/gateway-v3",
         "litellm-1.109.0/gateway-v4",
         "litellm-1.109.0/gateway-v5",
+        "litellm-1.109.0/gateway-v6",
     ],
 )
 def test_prior_capability_snapshots_remain_readable_but_require_reload_for_new_calls(
@@ -171,6 +172,7 @@ def test_prior_capability_snapshots_remain_readable_but_require_reload_for_new_c
             "free_model_suffixes",
         ):
             provider.pop(field, None)
+    data["aliases"]["summary"].pop("image_input", None)
     data["aliases"]["summary"].update(operation="decisions", capabilities=[])
     digest = hashlib.sha256(
         canonical_json(

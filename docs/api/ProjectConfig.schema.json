@@ -113,6 +113,17 @@
           ],
           "default": null,
           "title": "Operation Policy Ref"
+        },
+        "image_input": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImageInputPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -553,6 +564,60 @@
       "title": "GenerationOptions",
       "type": "object"
     },
+    "ImageInputPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "media_types": {
+          "items": {
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Media Types",
+          "type": "array"
+        },
+        "max_images": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Max Images",
+          "type": "integer"
+        },
+        "max_bytes_per_image": {
+          "default": 262144,
+          "maximum": 4194304,
+          "minimum": 1,
+          "title": "Max Bytes Per Image",
+          "type": "integer"
+        },
+        "max_tokens_per_image": {
+          "exclusiveMinimum": 0,
+          "title": "Max Tokens Per Image",
+          "type": "integer"
+        },
+        "openrouter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OpenRouterImageRouting"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "max_tokens_per_image"
+      ],
+      "title": "ImageInputPolicy",
+      "type": "object"
+    },
     "ModelLimits": {
       "additionalProperties": false,
       "properties": {
@@ -647,6 +712,41 @@
         "max_concurrency"
       ],
       "title": "ModelLimits",
+      "type": "object"
+    },
+    "OpenRouterImageRouting": {
+      "additionalProperties": false,
+      "properties": {
+        "only": {
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9._/-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Only",
+          "type": "array"
+        },
+        "zdr": {
+          "default": false,
+          "title": "Zdr",
+          "type": "boolean"
+        },
+        "data_collection": {
+          "default": "deny",
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "title": "Data Collection",
+          "type": "string"
+        },
+        "disable_reasoning": {
+          "default": false,
+          "title": "Disable Reasoning",
+          "type": "boolean"
+        }
+      },
+      "title": "OpenRouterImageRouting",
       "type": "object"
     },
     "PricingConfig": {

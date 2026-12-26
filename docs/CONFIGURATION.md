@@ -22,7 +22,9 @@ Providers select the `openrouter`, `openai` or `openai_chat` protocol adapter.
 Bearer providers have an explicit credential reference; the generic chat adapter
 also supports anonymous authentication. Requests cannot override hosts or credentials.
 An alias selects provider, upstream model, operation, capabilities, limits and
-reviewed pricing. Model changes require capability and price validation.
+reviewed pricing. Model changes require capability and price validation. Chat images are disabled
+by default. Enable them per model alias by declaring an
+[`image_input` policy](PROVIDERS.md#opt-in-chat-images).
 
 For paid aliases, configure positive call and run caps. Add a durable day/month
 cap for long-lived service principals. Use project scope for a combined project
@@ -42,3 +44,7 @@ Enable `evidence_policy.retain_results: true` and a suitable
 `result_ttl_seconds` when interrupted clients need to recover response content.
 Prompt retention and result caching are separate explicit choices. Protect all
 retained data and backups. See [X pricing](X_SEARCH.md) for live search fields.
+
+When upgrading from a build with gateway-v6 capability snapshots, activate the
+project configuration on the new service before admitting new requests.
+Historical snapshots and receipts remain readable.

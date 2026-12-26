@@ -5,7 +5,7 @@ from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
 
 from llm_gateway.config.loader import canonical_json
-from llm_gateway.contracts import InferenceResult
+from llm_gateway.contracts import ChatInput, InferenceResult
 
 from .ledger import fingerprint
 from .periods import period_window
@@ -30,6 +30,10 @@ class Results:
         now=None,
         connection=None,
     ):
+        # Image requests are transient, including when a project retains text
+        # requests and a provider could echo image content in its result.
+        if isinstance(request.input, ChatInput) and request.input.images:
+            return None
         policy = snapshot.config.evidence_policy
         if not policy.retain_results and not policy.retain_prompts:
             return None
@@ -105,6 +109,8 @@ class Results:
         )
 
     def cached(self, project, principal, request, snapshot, *, now=None):
+        if isinstance(request.input, ChatInput) and request.input.images:
+            return None
         if not snapshot.config.evidence_policy.cache_enabled:
             return None
         with self.store.connection() as connection:

@@ -102,6 +102,62 @@ These model names are illustrative. The callsite uses
 `client.chat("gpt-example", chat_input)`. The alias key is the public model name;
 the upstream identifier is gateway configuration.
 
+## Opt-in chat images
+
+Chat aliases accept text by default. To enable images on a vision-capable model,
+add `image_input` to that alias. OpenAI, OpenRouter and OpenAI-compatible chat
+adapters can carry the same inline image parts. For a provider or model that
+does not support vision, omit the setting.
+
+```yaml
+image_input:
+  media_types: [image/jpeg, image/png]
+  max_images: 2
+  max_bytes_per_image: 262144
+  max_tokens_per_image: 4096
+```
+
+This example allows two images of up to 256 KiB each. Omitting `media_types`,
+`max_images`, or `max_bytes_per_image` defaults to JPEG, one image and 256 KiB.
+Supported formats are JPEG, PNG and WebP. The per-request contract limits are
+eight images and 4 MiB of decoded data per image. The gateway checks the base64
+encoding and the declared media type against the file signature. Inline images
+also count toward the alias's request byte limit and the server's HTTP body limit.
+Base64 encoding makes the wire payload larger than the original image.
+
+Set `max_tokens_per_image` to a reviewed upper bound for **all** images the
+configured upstream model and any fallback can accept under the policy. The
+gateway adds that bound per image to its existing wire-byte and framing bound
+before admission and pricing. Use reviewed token-priced routes, with image input
+covered by the configured input rate. The token bound does not account for
+separate flat image fees. Check the provider's image pricing and limits before
+enabling the route.
+
+An OpenRouter-backed alias may optionally set a provider allowlist or request
+zero-data-retention routing:
+
+```yaml
+image_input:
+  max_tokens_per_image: 4096
+  openrouter:
+    only: [example-provider]
+    zdr: true
+    data_collection: deny
+    disable_reasoning: true
+```
+
+Those routing settings apply to image calls on the alias. All attempts,
+including configured fallbacks, must use OpenRouter if this block is present.
+Caller input cannot supply routing options, choose a destination or grant
+image support to an alias. Review the upstream privacy settings independently.
+See [OpenRouter's routing documentation](https://openrouter.ai/docs/guides/routing/provider-selection).
+
+Image bytes must be inline data URLs in user messages. The gateway does not
+retrieve caller-supplied URLs or files. Image-bearing requests skip prompt
+retention, result retention, response caching and private provider error details.
+The ledger still records
+the request identity, fingerprint and billing evidence.
+
 ## Snapshots, reloads and egress
 
 Definitions are resolved and validated before activation. Snapshots contain
