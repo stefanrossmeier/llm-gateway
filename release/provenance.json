@@ -1,27 +1,30 @@
 {
-  "version": "0.1.0a10",
-  "source_commit": "15192c4449915cc76cd06f4dff1b88b99ed6351d",
-  "authored_source_sha256": "19604d672ad669644ef25265bdae59da0e1ec27fae2c234bb8f9061b5fb63b06",
-  "created_at": "2026-12-26T11:18:01Z",
+  "version": "0.1.0a11",
+  "source_commit": "0880f54e6284b4579e852d2021ed2b44def5b493",
+  "authored_source_sha256": "f59139e14977a3a6ff8e6a55084c457bfd925765568a6576a513008e31db3e4c",
+  "created_at": "2026-12-26T13:02:51+00:00",
   "platforms": {
-    "amd64": {
+    "arm64": {
       "raw_matches": 151,
       "distinct_advisories": 116
     },
-    "arm64": {
+    "amd64": {
       "raw_matches": 151,
       "distinct_advisories": 116
     }
   },
   "verification": {
-    "local_offline_tests": 1282,
+    "local_offline_tests": 1315,
     "paid_inference_performed": false,
-    "telegram_delivery_performed": false,
-    "local_offline_tests_note": "Fallback value 1282 used because the CI artifact for 15192c4449915cc76cd06f4dff1b88b99ed6351d contains coverage/native-profile data but no test-count field."
+    "fake_inference_and_sandbox_checks": [
+      "arm64",
+      "amd64"
+    ]
   },
-  "security_scope": [
-    "Supersedes v0.1.0a9: evidence republished from 15192c4449915cc76cd06f4dff1b88b99ed6351d, a source commit carrying all five owner-approved restricted-profile disposition documents.",
-    "Same 79 prior findings plus five 2026-12-26 owner-approved restricted-profile dispositions: CVE-2026-119586, CVE-2026-154739, CVE-2026-154740, CVE-2026-120664, and CVE-2026-159452.",
-    "Assessment expires 13 days from reviewed_at: 2027-01-08T11:18:01Z."
-  ]
+  "dispositions": {
+    "not_affected_restricted_profile": 101,
+    "fixed_by_verified_backport": 4,
+    "fixed_in_verified_version": 11
+  },
+  "assessment_expires_at": "2027-01-08T13:02:51+00:00"
 }

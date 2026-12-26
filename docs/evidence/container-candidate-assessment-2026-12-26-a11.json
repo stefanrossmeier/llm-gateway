@@ -1,0 +1,2361 @@
+{
+  "schema_version": 1,
+  "release_applicability_approved": true,
+  "reviewed_by": "OpenAI Codex, at the repository owner's request. Exact image and advisory review.",
+  "reviewed_at": "2026-12-26T13:02:51+00:00",
+  "expires_at": "2027-01-08T13:02:51+00:00",
+  "candidate_source_commit": "0880f54e6284b4579e852d2021ed2b44def5b493",
+  "scanner_version": "0.121.3",
+  "scanner_policy_sha256": "e43efdc967ef749a229fb21574c143a0d6e1747b23b670f8ac2e2151d87a02d6",
+  "distro": {
+    "name": "debian",
+    "version": "13.7",
+    "idLike": []
+  },
+  "profiles": {
+    "arm64": {
+      "sensitive_native_imports": [],
+      "adapter_calls_over_mock_http": 8,
+      "loaded_libstdcpp": [
+        "/usr/lib/aarch64-linux-gnu/libstdc++.so.6.0.33"
+      ],
+      "native_objects_referencing_libstdcpp": [
+        {
+          "object": "frozenlist/_frozenlist.cpython-312-aarch64-linux-gnu.so",
+          "sha256": "111659811c862ca6e80545ceb2de3437fe4550a7dda72333e425aa3ec0b38c15",
+          "imported_cpp_symbols": []
+        },
+        {
+          "object": "tokenizers/tokenizers.abi3.so",
+          "sha256": "eb4d4fab7a667086711cfc6b7f0fba6c0275c2059da0f07d52c917bfa854a20d",
+          "imported_cpp_symbols": [
+            "_ZNSt8ios_base4InitC1Ev",
+            "_ZNSt8ios_base4InitD1Ev",
+            "_ZNSt9bad_allocD2Ev",
+            "_ZSt20__throw_length_errorPKc",
+            "_ZTISt9bad_alloc",
+            "_ZTVN10__cxxabiv120__si_class_type_infoE",
+            "_ZdaPv",
+            "_ZdlPv",
+            "_Znam",
+            "_Znwm"
+          ]
+        }
+      ],
+      "authored_source_sha256": "f59139e14977a3a6ff8e6a55084c457bfd925765568a6576a513008e31db3e4c",
+      "authored_source_files": 55,
+      "architecture": "aarch64",
+      "python_version": "3.12.16",
+      "openssl_version": "OpenSSL 3.5.10 1 Dec 2026",
+      "tls_cipher_names": [
+        "DHE-RSA-AES128-GCM-SHA256",
+        "DHE-RSA-AES128-SHA256",
+        "DHE-RSA-AES256-GCM-SHA384",
+        "DHE-RSA-AES256-SHA256",
+        "ECDHE-ECDSA-AES128-GCM-SHA256",
+        "ECDHE-ECDSA-AES128-SHA256",
+        "ECDHE-ECDSA-AES256-GCM-SHA384",
+        "ECDHE-ECDSA-AES256-SHA384",
+        "ECDHE-ECDSA-CHACHA20-POLY1305",
+        "ECDHE-RSA-AES128-GCM-SHA256",
+        "ECDHE-RSA-AES128-SHA256",
+        "ECDHE-RSA-AES256-GCM-SHA384",
+        "ECDHE-RSA-AES256-SHA384",
+        "ECDHE-RSA-CHACHA20-POLY1305",
+        "TLS_AES_128_GCM_SHA256",
+        "TLS_AES_256_GCM_SHA384",
+        "TLS_CHACHA20_POLY1305_SHA256"
+      ],
+      "runtime_security": {
+        "cookiejar_sha256": "59776649d6074a9bf6512e25b601f7318c0eeb43f14393e161fa1c401953b3a1",
+        "http_client_sha256": "351e99200debf21461f8112e3143535dd59cb07c721226012246936b19aa9656",
+        "http_cookies_sha256": "ff4d9abd4fe9a01e74617547a9363d0f74e9d96cb0033a0e5eec30626ef387a5",
+        "http_conflicting_lengths_backport_verified": true,
+        "sqlite_version": "3.55.0",
+        "sqlite_compile_options": [
+          "ATOMIC_INTRINSICS=1",
+          "COMPILER=gcc-14.2.0",
+          "DEFAULT_AUTOVACUUM",
+          "DEFAULT_CACHE_SIZE=-2000",
+          "DEFAULT_FILE_FORMAT=4",
+          "DEFAULT_JOURNAL_SIZE_LIMIT=-1",
+          "DEFAULT_MMAP_SIZE=0",
+          "DEFAULT_PAGE_SIZE=4096",
+          "DEFAULT_PCACHE_INITSZ=20",
+          "DEFAULT_RECURSIVE_TRIGGERS",
+          "DEFAULT_SECTOR_SIZE=4096",
+          "DEFAULT_SYNCHRONOUS=2",
+          "DEFAULT_WAL_AUTOCHECKPOINT=1000",
+          "DEFAULT_WAL_SYNCHRONOUS=2",
+          "DEFAULT_WORKER_THREADS=0",
+          "DIRECT_OVERFLOW_READ",
+          "DQS=0",
+          "ENABLE_COLUMN_METADATA",
+          "MALLOC_SOFT_LIMIT=1024",
+          "MAX_ATTACHED=10",
+          "MAX_COLUMN=2000",
+          "MAX_COMPOUND_SELECT=500",
+          "MAX_DEFAULT_PAGE_SIZE=8192",
+          "MAX_EXPR_DEPTH=1000",
+          "MAX_FUNCTION_ARG=1000",
+          "MAX_LENGTH=1000000000",
+          "MAX_LIKE_PATTERN_LENGTH=50000",
+          "MAX_MMAP_SIZE=0x1000000000",
+          "MAX_PAGE_COUNT=0xfffffffe",
+          "MAX_PAGE_SIZE=65536",
+          "MAX_SCHEMA=10000000",
+          "MAX_SQL_LENGTH=1000000000",
+          "MAX_TRIGGER_DEPTH=1000",
+          "MAX_VARIABLE_NUMBER=32766",
+          "MAX_VDBE_OP=250000000",
+          "MAX_WORKER_THREADS=8",
+          "MUTEX_PTHREADS",
+          "SECURE_DELETE",
+          "SYSTEM_MALLOC",
+          "TEMP_STORE=1",
+          "THREADSAFE=1"
+        ],
+        "cookie_policy_regression_passed": true,
+        "http_framing_regression_passed": true,
+        "cookie_attributes_regression_passed": true,
+        "removed_packages": [
+          "adduser",
+          "apt",
+          "bsdutils",
+          "libapt-pkg7.0",
+          "libblkid1",
+          "liblastlog2-2",
+          "libmount1",
+          "libpam-modules",
+          "libpam-modules-bin",
+          "libpam-runtime",
+          "libpam0g",
+          "libsmartcols1",
+          "libudev1",
+          "login",
+          "login.defs",
+          "mount",
+          "ncurses-bin",
+          "passwd",
+          "perl-base",
+          "util-linux"
+        ],
+        "installed_packages": {
+          "base-files": "13.8+deb13u7",
+          "base-passwd": "3.6.7",
+          "bash": "5.2.37-2+b10",
+          "ca-certificates": "20250419+deb13u1",
+          "coreutils": "9.7-3",
+          "dash": "0.5.12-12",
+          "debconf": "1.5.91",
+          "debian-archive-keyring": "2025.1",
+          "debianutils": "5.23.2",
+          "diffutils": "1:3.10-4",
+          "dpkg": "1.22.22",
+          "findutils": "4.10.0-3",
+          "gcc-14-base": "14.2.0-19",
+          "grep": "3.11-4+b1",
+          "gzip": "1.13-1+deb13u1",
+          "hostname": "3.25",
+          "init-system-helpers": "1.69~deb13u1",
+          "libacl1": "2.3.2-2+b1",
+          "libattr1": "1:2.5.2-3",
+          "libaudit-common": "1:4.0.2-2+deb13u1",
+          "libaudit1": "1:4.0.2-2+deb13u1",
+          "libbsd0": "0.12.2-2",
+          "libbz2-1.0": "1.0.8-6",
+          "libc-bin": "2.41-12+deb13u6",
+          "libc6": "2.41-12+deb13u6",
+          "libcap-ng0": "0.8.5-4+b1",
+          "libcap2": "1:2.75-10+deb13u1+b3",
+          "libcrypt1": "1:4.4.38-1",
+          "libdb5.3t64": "5.3.28+dfsg2-9",
+          "libdebconfclient0": "0.280",
+          "libffi8": "3.4.8-2",
+          "libgcc-s1": "14.2.0-19",
+          "libgdbm6t64": "1.24-2",
+          "libgmp10": "2:6.3.0+dfsg-3",
+          "libhogweed6t64": "3.10.1-1",
+          "liblz4-1": "1.10.0-4",
+          "liblzma5": "5.8.1-1+deb13u2",
+          "libmd0": "1.1.0-2+b1",
+          "libncursesw6": "6.5+20250216-2",
+          "libnettle8t64": "3.10.1-1",
+          "libpcre2-8-0": "10.46-1~deb13u3",
+          "libreadline8t64": "8.2-6",
+          "libseccomp2": "2.6.0-2",
+          "libselinux1": "3.8.1-1",
+          "libsemanage-common": "3.8.1-1",
+          "libsemanage2": "3.8.1-1",
+          "libsepol2": "3.8.1-1",
+          "libsqlite3-0": "3.55.0-0+gateway1",
+          "libssl3t64": "3.5.10-1~deb13u1",
+          "libstdc++6": "14.2.0-19",
+          "libsystemd0": "257.13-1~deb13u1",
+          "libtinfo6": "6.5+20250216-2",
+          "libuuid1": "2.41.5-0+deb13u1",
+          "libxxhash0": "0.8.3-2",
+          "libzstd1": "1.5.7+dfsg-1+deb13u1",
+          "mawk": "1.3.4.20250131-1",
+          "ncurses-base": "6.5+20250216-2",
+          "netbase": "6.5",
+          "openssl": "3.5.10-1~deb13u1",
+          "openssl-provider-legacy": "3.5.10-1~deb13u1",
+          "readline-common": "8.2-6",
+          "sed": "4.9-2+deb13u1",
+          "sqv": "1.3.0-3+b2",
+          "sysvinit-utils": "3.14-4",
+          "tar": "1.35+dfsg-3.1",
+          "tzdata": "2026f-0+deb13u1",
+          "zlib1g": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+        }
+      },
+      "effective_uid": 10001,
+      "effective_capabilities": "0000000000000000",
+      "no_new_privileges": true,
+      "read_only_root": true,
+      "resolved_container_image": "sha256:9864372c46e8554bec2c4fed7f24ed30b4e19bfd56e57849d742732fa46e8bd9",
+      "platform_manifest_digest": "sha256:9864372c46e8554bec2c4fed7f24ed30b4e19bfd56e57849d742732fa46e8bd9",
+      "image_runtime_identity_sha256": "1b99e6f8d6154d36cd2aafb3350cdba4722e0b1d251663628d4de715e547a6ec",
+      "inference_performed": false,
+      "source_fixture_sha256": "25ad41ec762a2aa2f87519ba707f051eb7dc33b0bf0fee4275b508b70f0c462d",
+      "applicability_approved": false
+    },
+    "amd64": {
+      "sensitive_native_imports": [],
+      "adapter_calls_over_mock_http": 8,
+      "loaded_libstdcpp": [
+        "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33"
+      ],
+      "native_objects_referencing_libstdcpp": [
+        {
+          "object": "frozenlist/_frozenlist.cpython-312-x86_64-linux-gnu.so",
+          "sha256": "533163376b8ddb84f3f3a49d12ba74eda261e0b3a9f00d30f448719033f88b71",
+          "imported_cpp_symbols": []
+        },
+        {
+          "object": "tokenizers/tokenizers.abi3.so",
+          "sha256": "4b1458a379296762a034d3bc89299c0c35b4eefb0577acca922f481b262c65a1",
+          "imported_cpp_symbols": [
+            "_ZNSt8ios_base4InitC1Ev",
+            "_ZNSt8ios_base4InitD1Ev",
+            "_ZNSt9bad_allocD2Ev",
+            "_ZSt20__throw_length_errorPKc",
+            "_ZTISt9bad_alloc",
+            "_ZTVN10__cxxabiv120__si_class_type_infoE",
+            "_ZdaPv",
+            "_ZdlPv",
+            "_Znam",
+            "_Znwm"
+          ]
+        }
+      ],
+      "authored_source_sha256": "f59139e14977a3a6ff8e6a55084c457bfd925765568a6576a513008e31db3e4c",
+      "authored_source_files": 55,
+      "architecture": "x86_64",
+      "python_version": "3.12.16",
+      "openssl_version": "OpenSSL 3.5.10 1 Dec 2026",
+      "tls_cipher_names": [
+        "DHE-RSA-AES128-GCM-SHA256",
+        "DHE-RSA-AES128-SHA256",
+        "DHE-RSA-AES256-GCM-SHA384",
+        "DHE-RSA-AES256-SHA256",
+        "ECDHE-ECDSA-AES128-GCM-SHA256",
+        "ECDHE-ECDSA-AES128-SHA256",
+        "ECDHE-ECDSA-AES256-GCM-SHA384",
+        "ECDHE-ECDSA-AES256-SHA384",
+        "ECDHE-ECDSA-CHACHA20-POLY1305",
+        "ECDHE-RSA-AES128-GCM-SHA256",
+        "ECDHE-RSA-AES128-SHA256",
+        "ECDHE-RSA-AES256-GCM-SHA384",
+        "ECDHE-RSA-AES256-SHA384",
+        "ECDHE-RSA-CHACHA20-POLY1305",
+        "TLS_AES_128_GCM_SHA256",
+        "TLS_AES_256_GCM_SHA384",
+        "TLS_CHACHA20_POLY1305_SHA256"
+      ],
+      "runtime_security": {
+        "cookiejar_sha256": "59776649d6074a9bf6512e25b601f7318c0eeb43f14393e161fa1c401953b3a1",
+        "http_client_sha256": "351e99200debf21461f8112e3143535dd59cb07c721226012246936b19aa9656",
+        "http_cookies_sha256": "ff4d9abd4fe9a01e74617547a9363d0f74e9d96cb0033a0e5eec30626ef387a5",
+        "http_conflicting_lengths_backport_verified": true,
+        "sqlite_version": "3.55.0",
+        "sqlite_compile_options": [
+          "ATOMIC_INTRINSICS=1",
+          "COMPILER=gcc-14.2.0",
+          "DEFAULT_AUTOVACUUM",
+          "DEFAULT_CACHE_SIZE=-2000",
+          "DEFAULT_FILE_FORMAT=4",
+          "DEFAULT_JOURNAL_SIZE_LIMIT=-1",
+          "DEFAULT_MMAP_SIZE=0",
+          "DEFAULT_PAGE_SIZE=4096",
+          "DEFAULT_PCACHE_INITSZ=20",
+          "DEFAULT_RECURSIVE_TRIGGERS",
+          "DEFAULT_SECTOR_SIZE=4096",
+          "DEFAULT_SYNCHRONOUS=2",
+          "DEFAULT_WAL_AUTOCHECKPOINT=1000",
+          "DEFAULT_WAL_SYNCHRONOUS=2",
+          "DEFAULT_WORKER_THREADS=0",
+          "DIRECT_OVERFLOW_READ",
+          "DQS=0",
+          "ENABLE_COLUMN_METADATA",
+          "MALLOC_SOFT_LIMIT=1024",
+          "MAX_ATTACHED=10",
+          "MAX_COLUMN=2000",
+          "MAX_COMPOUND_SELECT=500",
+          "MAX_DEFAULT_PAGE_SIZE=8192",
+          "MAX_EXPR_DEPTH=1000",
+          "MAX_FUNCTION_ARG=1000",
+          "MAX_LENGTH=1000000000",
+          "MAX_LIKE_PATTERN_LENGTH=50000",
+          "MAX_MMAP_SIZE=0x1000000000",
+          "MAX_PAGE_COUNT=0xfffffffe",
+          "MAX_PAGE_SIZE=65536",
+          "MAX_SCHEMA=10000000",
+          "MAX_SQL_LENGTH=1000000000",
+          "MAX_TRIGGER_DEPTH=1000",
+          "MAX_VARIABLE_NUMBER=32766",
+          "MAX_VDBE_OP=250000000",
+          "MAX_WORKER_THREADS=8",
+          "MUTEX_PTHREADS",
+          "SECURE_DELETE",
+          "SYSTEM_MALLOC",
+          "TEMP_STORE=1",
+          "THREADSAFE=1"
+        ],
+        "cookie_policy_regression_passed": true,
+        "http_framing_regression_passed": true,
+        "cookie_attributes_regression_passed": true,
+        "removed_packages": [
+          "adduser",
+          "apt",
+          "bsdutils",
+          "libapt-pkg7.0",
+          "libblkid1",
+          "liblastlog2-2",
+          "libmount1",
+          "libpam-modules",
+          "libpam-modules-bin",
+          "libpam-runtime",
+          "libpam0g",
+          "libsmartcols1",
+          "libudev1",
+          "login",
+          "login.defs",
+          "mount",
+          "ncurses-bin",
+          "passwd",
+          "perl-base",
+          "util-linux"
+        ],
+        "installed_packages": {
+          "base-files": "13.8+deb13u7",
+          "base-passwd": "3.6.7",
+          "bash": "5.2.37-2+b10",
+          "ca-certificates": "20250419+deb13u1",
+          "coreutils": "9.7-3",
+          "dash": "0.5.12-12",
+          "debconf": "1.5.91",
+          "debian-archive-keyring": "2025.1",
+          "debianutils": "5.23.2",
+          "diffutils": "1:3.10-4",
+          "dpkg": "1.22.22",
+          "findutils": "4.10.0-3",
+          "gcc-14-base": "14.2.0-19",
+          "grep": "3.11-4",
+          "gzip": "1.13-1+deb13u1",
+          "hostname": "3.25",
+          "init-system-helpers": "1.69~deb13u1",
+          "libacl1": "2.3.2-2+b1",
+          "libattr1": "1:2.5.2-3",
+          "libaudit-common": "1:4.0.2-2+deb13u1",
+          "libaudit1": "1:4.0.2-2+deb13u1",
+          "libbsd0": "0.12.2-2",
+          "libbz2-1.0": "1.0.8-6",
+          "libc-bin": "2.41-12+deb13u6",
+          "libc6": "2.41-12+deb13u6",
+          "libcap-ng0": "0.8.5-4+b1",
+          "libcap2": "1:2.75-10+deb13u1+b3",
+          "libcrypt1": "1:4.4.38-1",
+          "libdb5.3t64": "5.3.28+dfsg2-9",
+          "libdebconfclient0": "0.280",
+          "libffi8": "3.4.8-2",
+          "libgcc-s1": "14.2.0-19",
+          "libgdbm6t64": "1.24-2",
+          "libgmp10": "2:6.3.0+dfsg-3",
+          "libhogweed6t64": "3.10.1-1",
+          "liblz4-1": "1.10.0-4",
+          "liblzma5": "5.8.1-1+deb13u2",
+          "libmd0": "1.1.0-2+b1",
+          "libncursesw6": "6.5+20250216-2",
+          "libnettle8t64": "3.10.1-1",
+          "libpcre2-8-0": "10.46-1~deb13u3",
+          "libreadline8t64": "8.2-6",
+          "libseccomp2": "2.6.0-2",
+          "libselinux1": "3.8.1-1",
+          "libsemanage-common": "3.8.1-1",
+          "libsemanage2": "3.8.1-1",
+          "libsepol2": "3.8.1-1",
+          "libsqlite3-0": "3.55.0-0+gateway1",
+          "libssl3t64": "3.5.10-1~deb13u1",
+          "libstdc++6": "14.2.0-19",
+          "libsystemd0": "257.13-1~deb13u1",
+          "libtinfo6": "6.5+20250216-2",
+          "libuuid1": "2.41.5-0+deb13u1",
+          "libxxhash0": "0.8.3-2",
+          "libzstd1": "1.5.7+dfsg-1+deb13u1",
+          "mawk": "1.3.4.20250131-1",
+          "ncurses-base": "6.5+20250216-2",
+          "netbase": "6.5",
+          "openssl": "3.5.10-1~deb13u1",
+          "openssl-provider-legacy": "3.5.10-1~deb13u1",
+          "readline-common": "8.2-6",
+          "sed": "4.9-2+deb13u1",
+          "sqv": "1.3.0-3+b2",
+          "sysvinit-utils": "3.14-4",
+          "tar": "1.35+dfsg-3.1",
+          "tzdata": "2026f-0+deb13u1",
+          "zlib1g": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+        }
+      },
+      "effective_uid": 10001,
+      "effective_capabilities": "0000000000000000",
+      "no_new_privileges": true,
+      "read_only_root": true,
+      "resolved_container_image": "sha256:d77629c02d50c01ee65cbeefe073182fdcda46d18695b3c2be9b2bb914237f59",
+      "platform_manifest_digest": "sha256:d77629c02d50c01ee65cbeefe073182fdcda46d18695b3c2be9b2bb914237f59",
+      "image_runtime_identity_sha256": "31d67368b6838f74108d3eeb9935582881e58f3dfd7aa21f6e13743f91b8f49c",
+      "inference_performed": false,
+      "source_fixture_sha256": "25ad41ec762a2aa2f87519ba707f051eb7dc33b0bf0fee4275b508b70f0c462d",
+      "applicability_approved": false
+    }
+  },
+  "reviewed_files": {
+    ".dockerignore": "d11fc9cf63bc19f1883eaa9c9387f7e8a5e267195c1cf22e977d6b8a0523f190",
+    ".github/workflows/security.yml": "efaa5688771b584683a29f5fc06aa4b821d297a77052d05e3cc7a2c4a68ebf39",
+    "Dockerfile": "4c3e05204150bf9ea26e23231b328d22616914d5d6446f8c83f738148e568182",
+    "LICENSE": "56abc925eb23fef5d290185b5692f4431210a25df02e0eed68e141d86bac11f1",
+    "README.md": "6cf1e016cfbeceb6e105322724ab3d6fdcdc8374d81fe0bce5ed0e7c2520da22",
+    "deploy/build_sqlite.sh": "e148d236a884d0d96e166df45632d95d6f99c6bf36a7aa8f83a3d7d6a0b0b427",
+    "deploy/compose.tcp.yaml": "e7ec782e35cf5c9eb94973a95c0cb84be04133927f056ffdee3c3e546236493e",
+    "deploy/compose.yaml": "bb7283fdf0206de72daf8e50b374a582f2630a39e8f9f59e06a11615016d8349",
+    "deploy/install_security_updates.sh": "7a9d9c5720359f66db9c4309da719a82b6ba4105e06a5fd29c921ad0dcd511e7",
+    "docs/OPERATIONS.md": "ed54a765402a9366058f703ed048746f00a64edfb2f10236e07a57abdf78a97a",
+    "docs/PROVIDERS.md": "5a4ffb85b545668090d2a183ba283cf9c502f97f64f0e3767f22c8fd7c1eec36",
+    "docs/RELEASING.md": "b264af875f65e2115c361d63df41071467bfdeb7ba7f37278c6b41a90845de6d",
+    "docs/SECURITY_MONITORING.md": "f6d46220790175728fc13163216304093f871f4b4afb3e469370d23221913701",
+    "docs/evidence/CPP_SOURCE_PROFILE_2026-11-11.md": "297790cbb0043727a7555616232fc717d4038594927a3cf28e6d551d8c7cc8bb",
+    "docs/evidence/GLIBC_CVE-2026-145112_2026-12-11.md": "0e92f700134a4ed7417f113c90c7e82f172c6162484c1ec5fbb4b065d8a62d4c",
+    "docs/evidence/GLIBC_CVE-2026-146837_2026-12-11.md": "b503d3448369f6452bdd2e7650ff1edec0a25bf013aa38c325a22ed5a35fca16",
+    "docs/evidence/GLIBC_CVE-2026-146838_2026-12-11.md": "0e38ef6d8cf2b246e963bc95d7b0d5bff9a57ac0bcef30abd9165d80d5a45555",
+    "docs/evidence/GLIBC_PROFILE_2026-11-11.md": "4fb71e293741ddcf7d0f7945ab0ffe349f4f91fb34af5b7a2c3f10e8b1aab71b",
+    "docs/evidence/OPENSSL_2026-11-10.md": "a24dd4edcd345d6c3d0d678a27fdb2d340b7a6fd4a72fe7c65126cf8e2febd22",
+    "docs/evidence/OPENSSL_CVE-2026-120664_2026-12-26.md": "e39c070af944a7698062ba69cefdd35318b84f30dd2160a504204ba8b7fef59b",
+    "docs/evidence/OPENSSL_CVE-2026-120666_2026-12-03.md": "382d1c9a595fcf52a505a830f770355e5d913cf1fae7492d77a051c5aa0fa511",
+    "docs/evidence/OS_ADVISORY_REVIEW_2026-11-22.md": "f22bc7c2c9c259a9a8ae8651a75d688bebe8544b11fd09a0446607a1a7c795de",
+    "docs/evidence/OS_UTILITIES_PROFILE_2026-11-11.md": "8176946743a4f03f5aca4e335b7afff1f0e3fa5ffcbde9ebd68438f61ee13b20",
+    "docs/evidence/PERL_CVE-2026-148636_2026-12-11.md": "1873ee7acd706494cea0cfa45e2c53df5025678011281c5bd8bf84d4b6712c2f",
+    "docs/evidence/PROVIDER_CONFIG_REVIEW_2026-11-25.md": "9c8377e509db9282c7b56c8826cabb01df16fd342784972933dce47f55ef3731",
+    "docs/evidence/PYTHON_PROFILE_2026-11-11.md": "417a3687b1f7100fdc7cd787bb9d83e9a968ec5d7e3e99bf4bd480696083e8f5",
+    "docs/evidence/RELEASED_ADVISORY_REVIEW_2026-11-30.md": "d5776e0dc747b00ccf104c285cfaa2c6504578364ce3a7fc314330fd7fe381fc",
+    "docs/evidence/RELEASE_REASSESSMENT_2026-12-26.md": "ff0475c84fc26cad103daf0759fbbc930e8ba05da2daa0d1459b99f861ce7cca",
+    "docs/evidence/RUNTIME_REMEDIATION_2026-12-12.md": "e767e7d664571db637d253646051d984b7e88017952eca22441fc7c75483e3c4",
+    "docs/evidence/SECURITY_REMEDIATION_2026-12-12.md": "13fd2634061ef12c8c78d8a7a1367b5ce27dac2d9d66252784a0697ae3ed065d",
+    "docs/evidence/SQLITE_CVE-2026-119586_2026-12-26.md": "ab69666618d67fd7ca9aeafe25b176ebe884700ac4caa0283917dac79dc425d7",
+    "docs/evidence/SQLITE_CVE-2026-145576_2026-12-11.md": "ea752a4a9f76f662deb463bdf2cc8239e004b1e731a77109f0a73250aa0b9782",
+    "docs/evidence/SQLITE_CVE-2026-145577_2026-12-11.md": "4424539c817a5c4fd148f8be336dbb0c00b28a432a16bd874056ea210918898f",
+    "docs/evidence/SQLITE_CVE-2026-154739_2026-12-26.md": "20d57fe30211c6f03118874e71fad8046a3a346a32126143b24c51142bd96385",
+    "docs/evidence/SQLITE_CVE-2026-154740_2026-12-26.md": "352f81bd0897af74c8bde48687079b3594ad51ddb500e59deca517868e0b6ca3",
+    "docs/evidence/SQLITE_CVE-2026-159452_2026-12-26.md": "a169c251f45127841c8def0a98ffdf61b461958fa1235e66fe756721224c370d",
+    "docs/evidence/SQLITE_PROFILE_2026-11-11.md": "cc19274e7f81e73ac6e5f44d47a44e13cc9aa78a9c6b6bba274afb3f2267e835",
+    "docs/evidence/TARFILE_CVE-2026-107784_2026-12-03.md": "0e7150d963ce3a094b911799f970ac16b9db7d28e0d8d8a4c198e02db60ac073",
+    "docs/evidence/container-source-assessments-2026-11-11.json": "e2765042e70b862f08c82a3811dfaf1b31c3b7a9467dcecaf4e510154488ca7e",
+    "docs/evidence/dependency-review-2026-11-22.json": "f94f55fb71d7d210389db2136cadc639e522d784f865a7afd73bcc476bb5335f",
+    "docs/evidence/dependency-review-2026-11-25.json": "bacc7ead89ceafe0c336f60cabc43acdb8f912e905cc0e9ddf01800f11bb991f",
+    "docs/evidence/dependency-review-2026-12-26-a11.json": "b49933bc80039e83cc33e2f572c3928a98e3c1478b4db83a7747c3b42e0cddf8",
+    "docs/evidence/dependency-review-2026-12-26.json": "a6cc3238126a861cfb0c00f4de17ddb8df70bba71dc7249ae77c1dda28c8d055",
+    "docs/evidence/native-source-review-2026-11-11.json": "cd66e215da34c26662de65c1bbc6a429d40d9a4498e085751814ac3ee20ef1f1",
+    "examples/free-chat/compose.yaml": "8f2fd44427b09b4b4c9b5082d2dc2aea4e8c86ea6e93a4d863cecbfac46353a3",
+    "examples/free-chat/demo.py": "2218a494a94e2f803e6a335a5e273349da6a122bc62e3cfe28a1611a955a67c5",
+    "examples/free-chat/gateway/models/kilo-auto-free.yaml": "bcdb867e4559d87eedc482c17ac1c713793f21a99d7cfcfe45df7df9742f48ba",
+    "examples/free-chat/gateway/project.yaml": "443512d60de93e00d542d295c430809673b3d0f5f3b29d805504b86f12ec7c2a",
+    "examples/free-chat/gateway/providers/kilo.yaml": "70f304d26cc4fcc70f12b220cb2d1b35d1992b46b86c0daf22680fa74b31c20b",
+    "examples/free-chat/prepare.py": "28291772efd92f9118934bbc0922337efe915f2fc81dd9fd1108364fdcaab1ad",
+    "pyproject.toml": "dbb1e86bc92d5355a96a35c63695dbd8f37371bbb0460b53f922c8da1dd39aaf",
+    "scripts/check_image_advisories.py": "7285bf9c09bb0889620cbb537b12c44c91e89d62a1f2324ac0e4465b4722070d",
+    "scripts/check_release_assets.py": "662a64116776d099f09e770d6d875627a65e52f3d849406ad2b880a8a9a84c81",
+    "scripts/check_runtime_security.py": "db613fd43788480e6229248f7ca2597226bf208feb6fe5996e43e67ef9b7644c",
+    "scripts/probe_native_profile.py": "14ece2e188bd0666de6c0173025c8ca21f063086a48cc6d29cb07aff8e56e36f",
+    "scripts/select_monitored_release.py": "c41457262b032b3400ff4619106977078d54609806f948bc3c7855f097c948e1",
+    "src/llm_gateway/config/providers/openai.json": "6116ca323a61799a35e24aa8eebc7b4ca73824b1f05df1e08d682de04ea01581",
+    "src/llm_gateway/config/providers/openrouter.json": "d92d751942358c649b2c2532a0dc3327ea8c2d8f01d6ad330cd96f0aa9bca97a",
+    "src/llm_gateway/providers/runtime.py": "7760a9c9f658b77643e1d773ed096939c87cb98610d644b7d8dfe9a84258d4ea",
+    "tests/offline/test_monitored_release_selection.py": "e16b44fec228e09b301421e6c3c68d1cfb202f618ace766a631a4a47241d787f",
+    "tests/offline/test_provider_runtime.py": "25ad41ec762a2aa2f87519ba707f051eb7dc33b0bf0fee4275b508b70f0c462d",
+    "tests/offline/test_released_monitor.py": "b445abcdd980c86151a0e6457e64e2ca745fe57dbd4c07175813fbc863e0470c",
+    "uv.lock": "8fab51eb4929859ce2abb97a9733d1e514bb9facaa5994f7d9265b34ff9ea1e4"
+  },
+  "findings": [
+    {
+      "id": "CVE-2005-2541",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2005-2541",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "tar",
+          "version": "1.35+dfsg-3.1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2010-4756",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2010-4756",
+      "source_assessment": "GLIBC_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc-bin",
+          "version": "2.41-12+deb13u6"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc6",
+          "version": "2.41-12+deb13u6"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2013-4392",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2013-4392",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsystemd0",
+          "version": "257.13-1~deb13u1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2017-18018",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2017-18018",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "coreutils",
+          "version": "9.7-3"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2018-20796",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2018-20796",
+      "source_assessment": "GLIBC_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc-bin",
+          "version": "2.41-12+deb13u6"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc6",
+          "version": "2.41-12+deb13u6"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2019-1010022",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2019-1010022",
+      "source_assessment": "GLIBC_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc-bin",
+          "version": "2.41-12+deb13u6"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc6",
+          "version": "2.41-12+deb13u6"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2019-1010023",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2019-1010023",
+      "source_assessment": "GLIBC_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc-bin",
+          "version": "2.41-12+deb13u6"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc6",
+          "version": "2.41-12+deb13u6"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2019-1010024",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2019-1010024",
+      "source_assessment": "GLIBC_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc-bin",
+          "version": "2.41-12+deb13u6"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc6",
+          "version": "2.41-12+deb13u6"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2019-1010025",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2019-1010025",
+      "source_assessment": "GLIBC_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc-bin",
+          "version": "2.41-12+deb13u6"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc6",
+          "version": "2.41-12+deb13u6"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2019-9192",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2019-9192",
+      "source_assessment": "GLIBC_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc-bin",
+          "version": "2.41-12+deb13u6"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc6",
+          "version": "2.41-12+deb13u6"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2021-45346",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2021-45346",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2022-0563",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2022-0563",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libuuid1",
+          "version": "2.41.5-0+deb13u1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2023-31437",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2023-31437",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsystemd0",
+          "version": "257.13-1~deb13u1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2023-31438",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2023-31438",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsystemd0",
+          "version": "257.13-1~deb13u1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2023-31439",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2023-31439",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsystemd0",
+          "version": "257.13-1~deb13u1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2025-12781",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2025-12781",
+      "source_assessment": "PYTHON_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "nvd:cpe",
+          "type": "binary",
+          "name": "python",
+          "version": "3.12.16"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2025-15366",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2025-15366",
+      "source_assessment": "PYTHON_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "nvd:cpe",
+          "type": "binary",
+          "name": "python",
+          "version": "3.12.16"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2025-15367",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2025-15367",
+      "source_assessment": "PYTHON_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "nvd:cpe",
+          "type": "binary",
+          "name": "python",
+          "version": "3.12.16"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2025-5278",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2025-5278",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "coreutils",
+          "version": "9.7-3"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2025-6141",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2025-6141",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libncursesw6",
+          "version": "6.5+20250216-2"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libtinfo6",
+          "version": "6.5+20250216-2"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "ncurses-base",
+          "version": "6.5+20250216-2"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2025-69720",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2025-69720",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libncursesw6",
+          "version": "6.5+20250216-2"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libtinfo6",
+          "version": "6.5+20250216-2"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "ncurses-base",
+          "version": "6.5+20250216-2"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2025-70873",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2025-70873",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-102010",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-102010",
+      "source_assessment": "CPP_SOURCE_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "gcc-14-base",
+          "version": "14.2.0-19"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libgcc-s1",
+          "version": "14.2.0-19"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libstdc++6",
+          "version": "14.2.0-19"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-102473",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-102473",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "dash",
+          "version": "0.5.12-12"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-102474",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-102474",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "dash",
+          "version": "0.5.12-12"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-103995",
+      "primary_advisory": "https://www.cve.org/CVERecord?id=CVE-2026-103995",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "nvd:cpe",
+          "type": "binary",
+          "name": "python",
+          "version": "3.12.16"
+        }
+      ],
+      "disposition": "fixed_by_verified_backport",
+      "backport": {
+        "http_client_sha256": "351e99200debf21461f8112e3143535dd59cb07c721226012246936b19aa9656"
+      }
+    },
+    {
+      "id": "CVE-2026-107784",
+      "primary_advisory": "https://nvd.nist.gov/vuln/detail/CVE-2026-107784",
+      "source_assessment": "TARFILE_CVE-2026-107784_2026-12-03.md",
+      "source_assessment_sha256": "0e7150d963ce3a094b911799f970ac16b9db7d28e0d8d8a4c198e02db60ac073",
+      "disposition": "not_affected_restricted_profile",
+      "components": [
+        {
+          "namespace": "nvd:cpe",
+          "type": "binary",
+          "name": "python",
+          "version": "3.12.16"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-114690",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-114690",
+      "source_assessment": "CPP_SOURCE_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "gcc-14-base",
+          "version": "14.2.0-19"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libgcc-s1",
+          "version": "14.2.0-19"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libstdc++6",
+          "version": "14.2.0-19"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-114691",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-114691",
+      "source_assessment": "CPP_SOURCE_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "gcc-14-base",
+          "version": "14.2.0-19"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libgcc-s1",
+          "version": "14.2.0-19"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libstdc++6",
+          "version": "14.2.0-19"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-115455",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-115455",
+      "source_assessment": "CPP_SOURCE_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "gcc-14-base",
+          "version": "14.2.0-19"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libgcc-s1",
+          "version": "14.2.0-19"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libstdc++6",
+          "version": "14.2.0-19"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-115456",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-115456",
+      "source_assessment": "CPP_SOURCE_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "gcc-14-base",
+          "version": "14.2.0-19"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libgcc-s1",
+          "version": "14.2.0-19"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libstdc++6",
+          "version": "14.2.0-19"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-115559",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-115559",
+      "source_assessment": "OS_ADVISORY_REVIEW_2026-11-22.md",
+      "components": [
+        {
+          "namespace": "nvd:cpe",
+          "type": "binary",
+          "name": "python",
+          "version": "3.12.16"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-115791",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-115791",
+      "source_assessment": "OS_ADVISORY_REVIEW_2026-11-22.md",
+      "components": [
+        {
+          "namespace": "nvd:cpe",
+          "type": "binary",
+          "name": "python",
+          "version": "3.12.16"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-116566",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-116566",
+      "source_assessment": "PYTHON_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "nvd:cpe",
+          "type": "binary",
+          "name": "python",
+          "version": "3.12.16"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-119371",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-119371",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "fixed_in_verified_version",
+      "verified_version": "3.55.0"
+    },
+    {
+      "id": "CVE-2026-119372",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-119372",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-119373",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-119373",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-119374",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-119374",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-119375",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-119375",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "fixed_in_verified_version",
+      "verified_version": "3.55.0"
+    },
+    {
+      "id": "CVE-2026-119376",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-119376",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "fixed_in_verified_version",
+      "verified_version": "3.55.0"
+    },
+    {
+      "id": "CVE-2026-119377",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-119377",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "fixed_in_verified_version",
+      "verified_version": "3.55.0"
+    },
+    {
+      "id": "CVE-2026-119378",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-119378",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-119379",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-119379",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-119586",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-119586",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-119591",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-119591",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "fixed_in_verified_version",
+      "verified_version": "3.55.0"
+    },
+    {
+      "id": "CVE-2026-120664",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-120664",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libssl3t64",
+          "version": "3.5.10-1~deb13u1"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "openssl",
+          "version": "3.5.10-1~deb13u1"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "openssl-provider-legacy",
+          "version": "3.5.10-1~deb13u1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-121481",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-121481",
+      "source_assessment": "OS_ADVISORY_REVIEW_2026-11-22.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libssl3t64",
+          "version": "3.5.10-1~deb13u1"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "openssl",
+          "version": "3.5.10-1~deb13u1"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "openssl-provider-legacy",
+          "version": "3.5.10-1~deb13u1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-124249",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-124249",
+      "source_assessment": "RUNTIME_REMEDIATION_2026-12-12.md",
+      "components": [
+        {
+          "namespace": "nvd:cpe",
+          "type": "binary",
+          "name": "python",
+          "version": "3.12.16"
+        }
+      ],
+      "disposition": "fixed_by_verified_backport",
+      "backport": {
+        "cookiejar_sha256": "59776649d6074a9bf6512e25b601f7318c0eeb43f14393e161fa1c401953b3a1"
+      }
+    },
+    {
+      "id": "CVE-2026-125709",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-125709",
+      "source_assessment": "OS_ADVISORY_REVIEW_2026-11-22.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "gcc-14-base",
+          "version": "14.2.0-19"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libgcc-s1",
+          "version": "14.2.0-19"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libstdc++6",
+          "version": "14.2.0-19"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-145112",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-145112",
+      "source_assessment": "GLIBC_CVE-2026-145112_2026-12-11.md",
+      "source_assessment_sha256": "0e92f700134a4ed7417f113c90c7e82f172c6162484c1ec5fbb4b065d8a62d4c",
+      "disposition": "not_affected_restricted_profile",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc-bin",
+          "version": "2.41-12+deb13u6"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc6",
+          "version": "2.41-12+deb13u6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145576",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-145576",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145577",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-145577",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "fixed_in_verified_version",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "verified_version": "3.55.0"
+    },
+    {
+      "id": "CVE-2026-146837",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-146837",
+      "source_assessment": "GLIBC_CVE-2026-146837_2026-12-11.md",
+      "source_assessment_sha256": "b503d3448369f6452bdd2e7650ff1edec0a25bf013aa38c325a22ed5a35fca16",
+      "disposition": "not_affected_restricted_profile",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc-bin",
+          "version": "2.41-12+deb13u6"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc6",
+          "version": "2.41-12+deb13u6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146838",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-146838",
+      "source_assessment": "GLIBC_CVE-2026-146838_2026-12-11.md",
+      "source_assessment_sha256": "0e38ef6d8cf2b246e963bc95d7b0d5bff9a57ac0bcef30abd9165d80d5a45555",
+      "disposition": "not_affected_restricted_profile",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc-bin",
+          "version": "2.41-12+deb13u6"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc6",
+          "version": "2.41-12+deb13u6"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-147483",
+      "components": [
+        {
+          "namespace": "nvd:cpe",
+          "type": "binary",
+          "name": "python",
+          "version": "3.12.16"
+        }
+      ],
+      "primary_advisory": "https://www.cve.org/CVERecord?id=CVE-2026-147483",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "fixed_by_verified_backport",
+      "backport": {
+        "http_client_sha256": "351e99200debf21461f8112e3143535dd59cb07c721226012246936b19aa9656"
+      }
+    },
+    {
+      "id": "CVE-2026-148716",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc-bin",
+          "version": "2.41-12+deb13u6"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libc6",
+          "version": "2.41-12+deb13u6"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-148716",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-15059",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-15059",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsystemd0",
+          "version": "257.13-1~deb13u1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-152923",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-152923",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-154739",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-154739",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-154740",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-154740",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-154741",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-154741",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-154742",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-154742",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-156327",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-156327",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-156328",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-156328",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-156329",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-156329",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "fixed_in_verified_version",
+      "verified_version": "3.55.0"
+    },
+    {
+      "id": "CVE-2026-156330",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-156330",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-156331",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-156331",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "fixed_in_verified_version",
+      "verified_version": "3.55.0"
+    },
+    {
+      "id": "CVE-2026-156332",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-156332",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-156333",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-156333",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-156334",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-156334",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-156335",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-156335",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-159445",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159445",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-159446",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159446",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-159447",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159447",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-159448",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159448",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-159449",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159449",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-159450",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159450",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-159451",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159451",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "fixed_in_verified_version",
+      "verified_version": "3.55.0"
+    },
+    {
+      "id": "CVE-2026-159452",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159452",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-159453",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159453",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "fixed_in_verified_version",
+      "verified_version": "3.55.0"
+    },
+    {
+      "id": "CVE-2026-159454",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159454",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-159455",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159455",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-159456",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159456",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-159457",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159457",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-159458",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159458",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-159459",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159459",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-159460",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159460",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-159502",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159502",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "fixed_in_verified_version",
+      "verified_version": "3.55.0"
+    },
+    {
+      "id": "CVE-2026-159503",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159503",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-159504",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-159504",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-16052",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-16052",
+      "source_assessment": "RUNTIME_REMEDIATION_2026-12-12.md",
+      "components": [
+        {
+          "namespace": "nvd:cpe",
+          "type": "binary",
+          "name": "python",
+          "version": "3.12.16"
+        }
+      ],
+      "disposition": "fixed_by_verified_backport",
+      "backport": {
+        "http_cookies_sha256": "ff4d9abd4fe9a01e74617547a9363d0f74e9d96cb0033a0e5eec30626ef387a5"
+      }
+    },
+    {
+      "id": "CVE-2026-16742",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-16742",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsystemd0",
+          "version": "257.13-1~deb13u1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-18477",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-18477",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "tar",
+          "version": "1.35+dfsg-3.1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-18508",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-18508",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "tar",
+          "version": "1.35+dfsg-3.1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-19552",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-19552",
+      "source_assessment": "OS_ADVISORY_REVIEW_2026-11-22.md",
+      "components": [
+        {
+          "namespace": "nvd:cpe",
+          "type": "binary",
+          "name": "python",
+          "version": "3.12.16"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-3184",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-3184",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libuuid1",
+          "version": "2.41.5-0+deb13u1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-3446",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-3446",
+      "source_assessment": "PYTHON_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "nvd:cpe",
+          "type": "binary",
+          "name": "python",
+          "version": "3.12.16"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-3479",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-3479",
+      "source_assessment": "PYTHON_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "nvd:cpe",
+          "type": "binary",
+          "name": "python",
+          "version": "3.12.16"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-42250",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-42250",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libbz2-1.0",
+          "version": "1.0.8-6"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-50812",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-50812",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-50813",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-50813",
+      "source_assessment": "RELEASE_REASSESSMENT_2026-12-26.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libsqlite3-0",
+          "version": "3.55.0-0+gateway1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-53910",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-53910",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "diffutils",
+          "version": "1:3.10-4"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-54369",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-54369",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libacl1",
+          "version": "2.3.2-2+b1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-54370",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-54370",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libacl1",
+          "version": "2.3.2-2+b1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-54371",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-54371",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libattr1",
+          "version": "1:2.5.2-3"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-56391",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-56391",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "coreutils",
+          "version": "9.7-3"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-56392",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-56392",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "coreutils",
+          "version": "9.7-3"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-5704",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-5704",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "tar",
+          "version": "1.35+dfsg-3.1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-6019",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-6019",
+      "source_assessment": "PYTHON_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "nvd:cpe",
+          "type": "binary",
+          "name": "python",
+          "version": "3.12.16"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-76642",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-76642",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libuuid1",
+          "version": "2.41.5-0+deb13u1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-78408",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-78408",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libuuid1",
+          "version": "2.41.5-0+deb13u1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-78409",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-78409",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libuuid1",
+          "version": "2.41.5-0+deb13u1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-78410",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-78410",
+      "source_assessment": "OS_UTILITIES_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libuuid1",
+          "version": "2.41.5-0+deb13u1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-91094",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-91094",
+      "source_assessment": "OS_ADVISORY_REVIEW_2026-11-22.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "dpkg",
+          "version": "1.22.22"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-95619",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-95619",
+      "source_assessment": "CPP_SOURCE_PROFILE_2026-11-11.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "gcc-14-base",
+          "version": "14.2.0-19"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libgcc-s1",
+          "version": "14.2.0-19"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libstdc++6",
+          "version": "14.2.0-19"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    },
+    {
+      "id": "CVE-2026-95690",
+      "primary_advisory": "https://security-tracker.debian.org/tracker/CVE-2026-95690",
+      "source_assessment": "OS_ADVISORY_REVIEW_2026-11-22.md",
+      "components": [
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "libssl3t64",
+          "version": "3.5.10-1~deb13u1"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "openssl",
+          "version": "3.5.10-1~deb13u1"
+        },
+        {
+          "namespace": "debian:distro:debian:13",
+          "type": "deb",
+          "name": "openssl-provider-legacy",
+          "version": "3.5.10-1~deb13u1"
+        }
+      ],
+      "disposition": "not_affected_restricted_profile"
+    }
+  ]
+}
